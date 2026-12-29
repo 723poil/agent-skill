@@ -23,7 +23,9 @@ test('기존 일정과 부 작업을 모두 지원하고 잘못된 연결은 거
   const map = example();
   const parent = map.groups[0].todos[1], child = parent.subtasks[0];
   build(map);
-  for (const patch of [{ id: parent.id }, { end: parent.end }, { by: [] }, { field: ['없는 분야'] }]) {
+  parent.subtasks[0] = { ...child, end: parent.end };
+  build(map);
+  for (const patch of [{ id: parent.id }, { start: parent.start }, { end: '2026-12-30' }, { end: '2027-01-01' }, { end: '2026-12-32' }, { by: [] }, { field: ['없는 분야'] }]) {
     parent.subtasks[0] = { ...child, ...patch };
     assert.throws(() => build(map), /부 작업/);
   }
@@ -82,6 +84,7 @@ function exercise() {
     const saved = () => JSON.parse(localStorage.getItem('todo-map-editor:publishing')).data;
     const parent = () => saved().groups[0].todos[1];
     if (location.hash === '#reload') {
+      check(query(child + '.when').textContent === '12/31까지', '부 작업 마감일 복원');
       check(linked(), '선행 작업 연결 복원');
       checkSpan('send', '2027-01-18', '2027-01-31');
       check(query('.total span').textContent.startsWith('9개'), '브라우저 복원');
@@ -113,6 +116,14 @@ function exercise() {
       drag('[data-edge=start]', 2);
       check(parent().start === '2026-12-30', '시작일 이동');
       checkSpan('draft', '2026-12-30', '2027-01-01');
+      click(child + '.more');
+      click('#quick [aria-label="부 작업 마감일"]');
+      const due = query('#quick input[name=end]');
+      check(due.min === '2026-12-30' && due.max === '2027-01-01', '부 작업 마감일 범위');
+      due.value = '2026-12-31';
+      click('#quick .primary');
+      check(parent().subtasks[1].end === '2026-12-31' && parent().end === '2027-01-01', '별도 부 작업 마감일');
+      checkSpan('illustrations', '2026-12-30', '2026-12-31');
       drag('[data-edge=end]', 5, true);
       check(parent().end === '2027-01-01', '드래그 취소');
       drag('[data-edge=end]', 8);

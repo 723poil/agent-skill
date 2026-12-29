@@ -89,7 +89,9 @@ function validate(m) {
       if (t.subtasks !== undefined && !Array.isArray(t.subtasks)) e.push(`${at}: subtasks는 배열이어야 한다`);
       else for (const child of t.subtasks ?? []) {
         const label = `${at}의 부 작업 "${child?.id ?? ''}"`;
-        if (checkTask(child, label)) unknown(child, shared, label);
+        if (!checkTask(child, label)) continue;
+        unknown(child, [...shared, 'end'], label);
+        if (child.end !== undefined && !date(child.end)) e.push(`${label}: end는 YYYY-MM-DD 날짜여야 한다`);
       }
       if (!date(t.end)) e.push(`${at}: end는 YYYY-MM-DD 날짜여야 한다`);
       for (const k of ['start', 'drawFrom']) if (t[k] !== undefined && (!date(t[k]) || t[k] > t.end)) e.push(`${at}: ${k}는 end보다 늦지 않은 날짜여야 한다`);
@@ -102,6 +104,19 @@ function validate(m) {
     if (ids.has(id) && !todos.has(id)) e.push(`Todo "${t.id}": 부 작업 "${id}" 대신 해당 주 작업을 after에 지정한다`);
     else if (!todos.has(id)) e.push(`Todo "${t.id}": after에 적은 "${id}"를 찾을 수 없다`);
     else if (todos.get(id).end > t.end) e.push(`Todo "${t.id}": 먼저 끝나야 하는 "${id}"의 마감이 더 늦다`);
+  }
+  if (e.length) return e;
+  for (const t of todos.values()) {
+    let start=t.drawFrom ?? t.start ?? m.from;
+    if (!t.drawFrom && !t.start) for (const id of t.after ?? []) {
+      const prev=todos.get(id).end;
+      const next=prev===t.end ? prev : new Date(Date.parse(prev)+86400000).toISOString().slice(0,10);
+      if (next>start) start=next;
+    }
+    for (const child of t.subtasks ?? []) {
+      if (child.end !== undefined && (child.end<start || child.end>t.end))
+        e.push(`Todo "${t.id}"의 부 작업 "${child.id}": 마감일은 주 작업 기간 안에 있어야 한다`);
+    }
   }
   // 순환 연결 검사
   const state = new Map();

@@ -264,6 +264,7 @@ dialog .danger{color:var(--sun)}
 .subtask{display:flex;align-items:center;gap:5px;margin:8px 0 0 26px;padding:7px 10px;min-height:38px;border-radius:10px;border:1px solid color-mix(in srgb,var(--c) 23%,var(--panel));background:color-mix(in srgb,var(--c) 6%,var(--panel));cursor:pointer}
 .subtask:has(.note){flex-wrap:wrap}.subtask .note{order:2;flex-basis:100%;margin-top:0;padding-left:20px;color:var(--sub)}
 .subtask .t{flex:1;font-size:13px}
+.subtask .when{flex:none;color:var(--sub)}
 .subtask .by{max-width:50%}
 .subtask .check{width:16px;height:16px;margin-left:4px}
 .subtask.done .t{color:var(--sub);text-decoration:line-through}
@@ -420,13 +421,19 @@ function loadData(){
   return original;
 }
 const D=loadData();
-// 부 작업은 날짜와 도메인을 복제하지 않고 주 작업 안에 저장한다.
+// 부 작업은 주 작업의 시작일을 따르고 별도 마감일을 지정할 수 있다.
 const all=[],roots=[],byId=new Map(),parentOf=new Map(),folded=new Set();
 const members=t=>[t,...(t.subtasks??[])];
 const everyone=()=>[...new Set(all.flatMap(t=>t.by))];
 const checked=parent=>Array.from(parent.querySelectorAll('input:checked'),box=>box.value);
 let childDraft=null,draftParent=null;
 let from,to,days;
+function firstDay(t,changed){
+  const start=t.drawFrom??t.start;
+  if(start)return num(start);
+  const prev=Math.max(...(t.after??[]).map(id=>num((id===changed?.id?changed:byId.get(id)).end)+1),-Infinity);
+  return Math.min(num(t.end),Math.max(num(D.from),prev));
+}
 function calculate(){
   all.length=roots.length=0;byId.clear();parentOf.clear();
   for(const g of D.groups)for(const root of g.todos){
@@ -440,9 +447,7 @@ function calculate(){
   if(draftParent&&!byId.has(draftParent)){childDraft=null;draftParent=null}
   for(const t of roots){
     t.b=num(t.end);
-    const prev=Math.max(...(t.after??[]).map(id=>num(byId.get(id).end)+1),-Infinity);
-    const start=t.drawFrom??t.start;
-    t.a=Math.min(t.b,start?num(start):Math.max(num(D.from),prev));
+    t.a=firstDay(t);
   }
   from=roots.length?Math.min(...roots.map(t=>t.a)):num(D.from);
   // 첫 작업을 넣은 직후에도 이동하거나 늘릴 수 있게 한 주는 열어 둔다.
@@ -699,6 +704,10 @@ function taskError(t){
   }
   const next=all.find(o=>o.after?.includes(t.id)&&o.end<t.end);
   if(next)return '후속 작업 “'+next.title+'”의 마감일을 먼저 조정하세요.';
+  for(const root of [t,...roots.filter(o=>o.after?.includes(t.id))]){
+    const invalid=root.subtasks?.find(c=>c.end&&(c.end>root.end||num(c.end)<firstDay(root,t)));
+    if(invalid)return '부 작업 “'+invalid.title+'”의 마감일이 주 작업 기간을 벗어납니다.';
+  }
 }
 taskForm.onsubmit=event=>{
   event.preventDefault();
@@ -924,6 +933,18 @@ function changeDates(task,anchor){
     const input=el('',el('',content,label,'label'),null,'input');
     input.type='date';input.name=name;input.value=value??'';input.max='9999-12-31';return input;
   }
+  const parent=parentOf.get(task);
+  if(parent){
+    const end=date('부 작업 마감일 (비우면 주 작업과 동일)','end',task.end);
+    end.min=isoDate(parent.a);end.max=parent.end;
+    end.parentElement.className='wide';
+    submit(()=>{
+      const next={...task};
+      if(end.value)next.end=end.value;else delete next.end;
+      return replaceTask(task,next);
+    });
+    show();return;
+  }
   const start=date('시작일 (선택)','start',task.start),end=date('마감일','end',task.end);
   end.required=true;
   submit(()=>{
@@ -959,6 +980,7 @@ function editLinks(task,anchor){
 function taskMenu(task,anchor){
   const {content,show}=pop(anchor,'작업 메뉴','tools');
   if(!parentOf.has(task))action(content,'＋ 부 작업','부 작업 추가',()=>startChild(task)).className='child-add';
+  else action(content,'마감일','부 작업 마감일',()=>changeDates(task,anchor));
   action(content,'메모','메모',()=>editNote(task,anchor));
   if(!parentOf.has(task))action(content,'연결','선행 작업 연결',()=>editLinks(task,anchor));
   action(content,'···','더보기',()=>{
@@ -1058,8 +1080,8 @@ function card(t,parent=board,child=false){
   const title=action(top,t.title,t.title+' 제목 수정',()=>renameTask(e,t));
   title.className='t';title.title='제목 수정 · Enter로 저장';
   const meta=child?e:el('meta',c);
-  if(!child){
-    const date=action(meta,span([t],t.a,t.b),'날짜 변경',()=>changeDates(t,date));
+  if(!child||t.end){
+    const date=action(meta,child?md(num(t.end))+'까지':span([t],t.a,t.b),'날짜 변경',()=>changeDates(t,date));
     date.className='when';
   }
   const more=action(meta,'···',t.title+' 작업 메뉴',()=>taskMenu(t,e));more.className='more';
@@ -1238,7 +1260,11 @@ function dayWidths(room){
   });
   for(const {t,e} of measures)t.width=t.subtasks?.length||draftParent===t.id?264:Math.min(252,Math.max(144,e.offsetWidth+4));
   for(const {e} of measures)e.remove();
-  for(const t of [...roots].sort((p,q)=>(p.b-p.a)-(q.b-q.a))){
+  // 마감이 빠른 부 작업도 제목과 작업자를 표시할 공간이 필요하다.
+  const ranges=roots.map(t=>({
+    a:t.a,b:Math.min(t.b,...(t.subtasks??[]).filter(c=>c.end).map(c=>num(c.end))),width:t.width
+  }));
+  for(const t of ranges.sort((p,q)=>(p.b-p.a)-(q.b-q.a))){
     const count=t.b-t.a+1;
     const available=widths.slice(t.a-from,t.b-from+1).reduce((a,b)=>a+b,0);
     const extra=(t.width+24-available)/count;
@@ -1314,7 +1340,10 @@ function draw(){
       if(!shown(t))main.classList.add('context');
       main.title='카드 이동 · 양 끝으로 기간 조절 · 클릭하여 메뉴 열기';
       if(!folded.has(t.id)){
-        for(const child of t.subtasks??[])if(shown(child))card(child,e,true);
+        for(const child of t.subtasks??[])if(shown(child)){
+          const row=card(child,e,true);
+          if(child.end)row.style.marginRight=(x(t.b+1)-x(num(child.end)+1))+'px';
+        }
       }
       if(draftParent===t.id)childForm(e,t);
       e.onmouseenter=()=>focus(t.id);e.onmouseleave=()=>focus();
