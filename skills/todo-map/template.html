@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Todo 맵</title>
+<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%2210%22%20fill=%22%23554BD8%22/%3E%3Cpath%20d=%22M8%2016%2013.5%2021.5%2024%2010.5%22%20fill=%22none%22%20stroke=%22white%22%20stroke-width=%223.6%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3C/svg%3E">
 <!-- 이 데이터만 바뀐다. 형식은 SKILL.md 참고 -->
 <script type="application/json" id="data">
 {"id":"empty","title":"Todo 맵","from":"2026-01-05","fields":[],"groups":[]}
@@ -18,6 +19,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.3 Pretendard,"Ap
 :root{--line:color-mix(in srgb,var(--ink) 11%,var(--panel));--tile:color-mix(in srgb,var(--ink) 6%,var(--panel))}
 main{max-width:1480px;margin:auto;padding:20px 16px 16px;display:flex;flex-direction:column;max-height:100vh;max-height:100dvh}
 header,.toolbar{flex:none;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:0 4px 14px}
+.page-title{display:flex;align-items:center;gap:11px;min-width:0}
+.page-icon{display:block;flex:none;width:34px;height:34px}
 h1{font-size:30px;line-height:1.15;letter-spacing:-.045em;font-weight:800;margin:0;overflow-wrap:anywhere}
 button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 button:focus-visible,.panel:focus-visible{outline:2px solid var(--today);outline-offset:1px}
@@ -43,7 +46,7 @@ nav small{margin-left:5px;font-size:12px;font-weight:500;color:var(--sub)}
 .board{position:relative;isolation:isolate}
 .controls:not([hidden]){display:flex;gap:5px}
 .controls button{display:grid;place-items:center;min-width:30px;height:28px;background:var(--tile);border-radius:8px;font-size:12px;font-weight:600}
-.controls svg{width:16px;height:16px}
+.controls svg{width:16px;height:16px;stroke-linecap:round;stroke-linejoin:round}
 .controls button:disabled{opacity:.35;cursor:default}
 .controls button:hover:enabled{background:var(--line)}
 .day,.day-bg{position:absolute;top:0;bottom:0}
@@ -192,7 +195,8 @@ dialog .danger{color:var(--sun)}
 .day-add,.zone .quick-add{display:grid;place-items:center;width:28px;height:28px;padding:0;color:var(--today)}
 .day-add{position:absolute;z-index:2;background:var(--panel);border-radius:10px;border:1px dashed var(--today);transform:translate(-50%,-50%)}
 .day-add:hover{background:var(--today);color:var(--panel)}
-.plus-icon{width:14px;height:14px;display:block;flex:none;pointer-events:none}
+.button-icon{width:14px;height:14px;display:block;flex:none;pointer-events:none}
+.group-new button,#quick button:has(.button-icon){display:inline-flex;align-items:center;justify-content:center;gap:4px}
 .day-add[data-busy]::before{content:"";position:absolute;height:1px;width:var(--line-width);background:var(--today);pointer-events:none;mask:linear-gradient(to right,black calc(50% - 14px),transparent calc(50% - 14px) calc(50% + 14px),black calc(50% + 14px))}
 .day-add[data-busy]::after{pointer-events:none;content:"같은 날짜에 추가";position:absolute;left:calc(50% + var(--line-width)/2 + 4px);white-space:nowrap;font-size:11px;font-weight:650;background:var(--panel);color:var(--today);padding:2px 4px;border-radius:6px}
 .day-add.flip::after{left:auto;right:calc(50% + var(--line-width)/2 + 4px)}
@@ -231,7 +235,7 @@ dialog .danger{color:var(--sun)}
 .field-key:hover{outline:1px solid var(--c)}
 .done:not(.subtask) .field-key::before{background:var(--panel)}
 .field-key.blank::before{background:none;outline:1px dashed var(--sub)}
-.todo .more{padding:0 3px;opacity:0;line-height:18px;font-weight:bold;font-size:13px;border-radius:6px}
+.todo .more{display:grid;place-items:center;padding:0;width:18px;height:18px;opacity:0;border-radius:6px}
 .todo:is(:hover,:focus-within,.selected) .more{opacity:1}
 .more:hover{background:var(--panel);color:var(--ink)}
 .by span.rest{color:var(--today)}
@@ -287,7 +291,7 @@ dialog .danger{color:var(--sun)}
 </head>
 <body>
 <main>
-<header><h1></h1><div class="actions"><div class="total"><span></span><div></div></div>
+<header><div class="page-title"><img class="page-icon" alt=""><h1></h1></div><div class="actions"><div class="total"><span></span><div></div></div>
   <button type="button" id="export-map" title="현재 일정표를 JSON 파일로 저장">파일로 저장</button>
   <button type="button" id="edit-domains">도메인 관리</button>
   <button type="button" class="primary" id="new-task">일정 추가</button>
@@ -297,9 +301,9 @@ dialog .danger{color:var(--sun)}
   <div class="map">
     <div class="corner">업무 도메인
       <div class="controls" hidden>
-        <button id="prev" aria-label="이전 날짜"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
+        <button id="prev" aria-label="이전 날짜"><svg viewBox="0 0 16 16"><path d="M10.5 3 5.5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
         <button id="today" aria-label="오늘로 이동">오늘</button>
-        <button id="next" aria-label="다음 날짜"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
+        <button id="next" aria-label="다음 날짜"><svg viewBox="0 0 16 16"><path d="M5.5 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
       </div>
     </div>
     <div class="dates"></div>
@@ -343,7 +347,7 @@ dialog .danger{color:var(--sun)}
   <form id="domains-form">
     <h2 id="domains-heading">업무 도메인 관리</h2>
     <p>도메인 이름과 표시 순서를 바꿀 수 있어요. 삭제할 때 남은 일정은 다른 도메인으로 옮길 수 있어요.</p>
-    <div class="group-new"><input aria-label="새 업무 도메인" placeholder="새 도메인 이름"><button type="button" id="add-domain">＋ 추가</button></div>
+    <div class="group-new"><input aria-label="새 업무 도메인" placeholder="새 도메인 이름"><button type="button" id="add-domain">추가</button></div>
     <div class="group-list"></div>
     <p role="alert" class="dialog-error" hidden></p>
     <footer><p></p><button type="button" data-close>취소</button><button class="primary" type="submit">저장</button></footer>
@@ -356,7 +360,7 @@ dialog .danger{color:var(--sun)}
     <p>이름을 눌러 수정하거나 새 분야를 추가하세요.</p>
     <div class="group-new">
       <input id="field-name" aria-label="새 분야 이름" placeholder="새 분야 이름" autocomplete="off">
-      <button type="button" id="add-field">＋ 추가</button>
+      <button type="button" id="add-field">추가</button>
     </div>
     <div class="field-list"></div>
     <p id="field-error" class="dialog-error" role="alert" hidden></p>
@@ -365,6 +369,7 @@ dialog .danger{color:var(--sun)}
 </dialog>
 
 <script>
+document.querySelector('.page-icon').src=document.querySelector('link[rel="icon"]').href;
 const source=document.getElementById('data').textContent;
 const DAY=864e5,NS='http://www.w3.org/2000/svg';
 const num=s=>Date.parse(s+'T00:00:00Z')/DAY,dt=n=>new Date(n*DAY),dow=n=>dt(n).getUTCDay();
@@ -523,7 +528,7 @@ function appendField(){
   fieldName.value='';message(editor);renderFields();
   fieldList.scrollTop=fieldList.scrollHeight;fieldName.focus();return true;
 }
-document.querySelector('#add-field').onclick=appendField;
+plus(document.querySelector('#add-field')).onclick=appendField;
 fieldName.onkeydown=event=>{
   if(event.key==='Enter'&&!event.isComposing){event.preventDefault();appendField()}
 };
@@ -785,8 +790,8 @@ function renderDomains(){
       groupDraft.splice(i,1);groupDraft.splice(i+delta,0,g);renderDomains();
       groupList.children[i+delta].querySelector('input').focus();
     }
-    action(row,'↑','위로 이동',()=>move(-1)).disabled=i===0;
-    action(row,'↓','아래로 이동',()=>move(1)).disabled=i===groupDraft.length-1;
+    buttonIcon(action(row,'','위로 이동',()=>move(-1)),'M7 12V2 M3 6 7 2 11 6').disabled=i===0;
+    buttonIcon(action(row,'','아래로 이동',()=>move(1)),'M7 2V12 M3 8 7 12 11 8').disabled=i===groupDraft.length-1;
     function remove(){
       groupDraft.splice(i,1);message(groupDialog);renderDomains();
     }
@@ -816,7 +821,7 @@ function appendDomain(){
   groupDraft.push({name,todos:[]});newGroup.value='';message(groupDialog);renderDomains();
   groupList.scrollTop=groupList.scrollHeight;return true;
 }
-document.querySelector('#add-domain').onclick=appendDomain;
+plus(document.querySelector('#add-domain')).onclick=appendDomain;
 newGroup.onkeydown=event=>{
   if(event.key==='Enter'&&!event.isComposing){event.preventDefault();appendDomain()}
 };
@@ -929,7 +934,7 @@ function pick(task,anchor,key){
     if(!people)for(const name of value)if(!FIELDS.includes(name))FIELDS.push(name);
     return replaceTask(task,{...task,[key]:value});
   });
-  create.textContent='＋ 새 '+noun;create.title=create.textContent;
+  create.textContent='새 '+noun;create.title=create.textContent;plus(create);
   create.setAttribute('aria-label',create.textContent);
   create.onclick=()=>{entry.hidden=false;addName();show();entry.focus()};
   show();
@@ -969,11 +974,12 @@ function card(t,parent=board,child=false){
   const dateLabel=child?span([t],t.start?num(t.start):parentTask.a,num(t.end??parentTask.end)):span([t],t.a,t.b);
   const date=action(meta,dateLabel,'날짜 변경',()=>editTask(t,'start'));
   date.className='when';
-  const more=action(meta,'···',t.title+' 상세 수정',()=>editTask(t));more.className='more';
+  const more=action(meta,'',t.title+' 상세 수정',()=>editTask(t));more.className='more';
+  buttonIcon(more,'M2 7h0 M7 7h0 M12 7h0');
   owners(meta,t);
   const q=action(top,'',t.title+' 완료',()=>{t.done=!t.done;persist('완료 상태를 변경했습니다.');draw()});
   q.className='check';q.setAttribute('role','checkbox');q.setAttribute('aria-checked',!!t.done);
-  q.innerHTML='<svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6"/></svg>';
+  q.innerHTML='<svg viewBox="0 0 12 12"><path d="M1.5 6 4.5 9 10.5 3"/></svg>';
   if(t.note){
     const note=action(c,t.note,'메모 수정',()=>editTask(t,'note'));
     note.className='note';
@@ -992,7 +998,7 @@ function card(t,parent=board,child=false){
     const controls=el('child-controls',e);
     const count=t.subtasks?.filter(s=>s.done).length??0;
     const open=!folded.has(t.id);
-    const toggle=action(controls,(open?'⌄':'›')+' 부 작업  '+count+'/'+(t.subtasks?.length??0),'부 작업 '+(open?'접기':'펼치기'),()=>{
+    const toggle=action(controls,'부 작업  '+count+'/'+(t.subtasks?.length??0),'부 작업 '+(open?'접기':'펼치기'),()=>{
       if(toggle.hasAttribute('data-away')){
         toggle.awayCard?.scrollIntoView({block:'nearest',inline:'start'});
         return;
@@ -1003,6 +1009,7 @@ function card(t,parent=board,child=false){
         ?.querySelector('.subtask')?.scrollIntoView({block:'nearest',inline:'nearest'});
     });
     toggle.setAttribute('aria-expanded',open);
+    buttonIcon(toggle,open?'M2 4.5 7 9.5 12 4.5':'M4.5 2 9.5 7 4.5 12');
     plus(action(controls,'부 작업 추가','부 작업 추가',()=>startChild(t)));
   }
   return e;
@@ -1167,7 +1174,8 @@ function trackCards(){
       if(toggle&&toggle.hasAttribute('data-away')!==(firstEnd<=start)){
         const away=firstEnd<=start;
         toggle.toggleAttribute('data-away',away);
-        toggle.textContent=away?'← 부 작업 보기':label;
+        toggle.textContent=away?'부 작업 보기':label;
+        buttonIcon(toggle,away?'M12 7H2M6 3 2 7 6 11':'M2 4.5 7 9.5 12 4.5');
         toggle.title=away?'화면 왼쪽의 부 작업으로 이동':'부 작업 접기';
         toggle.setAttribute('aria-label',toggle.title);
       }
@@ -1178,20 +1186,22 @@ function trackCards(){
 panel.addEventListener('scroll',()=>{updateControls();fitContents();if(quick.matches(':popover-open'))closeQuick()},{passive:true});
 
 const icons=[
-  [/회원|가입|사용자/,'M10 13a4 4 0 1 0 0-8a4 4 0 1 0 0 8M3 21v-2Q3 15 10 15T17 19v2M19 7v6M16 10h6'],
-  [/알림|푸시/,'M5 10a7 7 0 0 1 14 0v4l2 4H3l2-4ZM10 21Q12 23 14 21'],
+  [/회원|가입|사용자/,'M9 12a4 4 0 1 0 0-8a4 4 0 1 0 0 8M2 20v-2Q2 14 9 14T16 18v2M19 7v6M16 10h6'],
+  [/알림|푸시/,'M5 10a7 7 0 0 1 14 0v4l2 4H3l2-4ZM10 20Q12 22 14 20'],
   [/설정/,'M3 7h5M13 7h8M3 17h9M17 17h4M13 7a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0M17 17a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0'],
-  [/검색/,'M17 10a7 7 0 1 1-14 0a7 7 0 1 1 14 0M15 15L22 22']
+  [/검색/,'M17 10a7 7 0 1 1-14 0a7 7 0 1 1 14 0M15 15L21 21']
 ];
-function plus(button){
-  const svg=document.createElementNS(NS,'svg');
-  svg.setAttribute('viewBox','0 0 14 14');svg.setAttribute('aria-hidden','true');svg.classList.add('plus-icon');
-  svg.innerHTML='<path d="M1 7H13 M7 1V13" fill="none" stroke="currentColor" stroke-width="2"/>';
-  button.prepend(svg);return button;
+function buttonIcon(button,d){
+  const svg=document.createElementNS(NS,'svg'),path=document.createElementNS(NS,'path');
+  svg.setAttribute('viewBox','0 0 14 14');svg.setAttribute('aria-hidden','true');svg.classList.add('button-icon');
+  path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');
+  path.setAttribute('stroke-width','1.8');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');
+  svg.append(path);button.prepend(svg);return button;
 }
+function plus(button){return buttonIcon(button,'M2 7H12 M7 2V12')}
 function heading(z,list){
   const h=el('zone',domains);
-  const icon=icons.find(([pattern])=>pattern.test(z.s.name))?.[1]||'M3 6h7l2 3h9v11H3Z';
+  const icon=icons.find(([pattern])=>pattern.test(z.s.name))?.[1]||'M3 5h7l2 3h9v11H3Z';
   h.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+icon+'"/></svg>';
   const label=el('',h);
   el('',label,z.s.name,'h2');

@@ -72,6 +72,21 @@ function exercise() {
     emit('pointerup', day(index));
   };
   try {
+    const icon = query('.page-icon');
+    const favicon = query('link[rel=icon]');
+    check(icon.complete && icon.naturalWidth && icon.src === favicon.href, '제목과 탭의 페이지 아이콘');
+    const mark = new DOMParser().parseFromString(decodeURIComponent(favicon.href.split(',')[1]), 'image/svg+xml');
+    const shape = document.importNode(mark.documentElement, true);
+    document.body.append(shape);
+    const tick = shape.querySelector('path').getBBox();
+    check(tick.x + tick.width / 2 === 16 && tick.y + tick.height / 2 === 16, '페이지 체크 중앙 정렬');
+    shape.remove();
+    for (const path of document.querySelectorAll('.zone svg path,.check path,.controls path,.button-icon path')) {
+      if (!path.getClientRects().length) continue;
+      const box = path.getBBox(), view = path.ownerSVGElement.viewBox.baseVal;
+      check(Math.abs(box.x + box.width / 2 - view.width / 2) < 0.01 &&
+        Math.abs(box.y + box.height / 2 - view.height / 2) < 0.01, '아이콘 중앙 정렬 ' + path.getAttribute('d'));
+    }
     checkSpan('cover', '2026-12-30', '2027-01-17');
     checkSpan('proof', '2027-01-04', '2027-01-04');
     check(query('[data-id="send"] .when').textContent === '1/31까지', '마감 문구');
