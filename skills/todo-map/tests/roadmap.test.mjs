@@ -1,0 +1,126 @@
+import { after, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { execFileSync } from 'node:child_process';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const tmp = mkdtempSync(join(tmpdir(), 'todo-map-test-'));
+after(() => rmSync(tmp, { recursive: true, force: true }));
+const output = join(tmp, 'map.html');
+const example = () => JSON.parse(readFileSync(join(root, 'examples/publishing.json'), 'utf8'));
+function build(data) {
+  const input = join(tmp, 'map.json');
+  writeFileSync(input, JSON.stringify(data));
+  execFileSync(process.execPath, [join(root, 'scripts/build.mjs'), input, '-o', output], { stdio: 'pipe' });
+  return readFileSync(output, 'utf8');
+}
+
+test('기존 일정과 부 작업을 모두 지원하고 잘못된 연결은 거부한다', () => {
+  build(JSON.parse(readFileSync(join(root, 'examples/todo-map.json'), 'utf8')));
+  const map = example();
+  const parent = map.groups[0].todos[1], child = parent.subtasks[0];
+  build(map);
+  for (const patch of [{ id: parent.id }, { end: parent.end }, { by: [] }, { field: ['없는 분야'] }]) {
+    parent.subtasks[0] = { ...child, ...patch };
+    assert.throws(() => build(map), /부 작업/);
+  }
+  parent.subtasks[0] = child;
+  parent.after = [child.id];
+  assert.throws(() => build(map), /부 작업.*주 작업/);
+});
+
+const chrome = [
+  process.env.CHROME_PATH, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+  '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
+  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
+].find(path => path && existsSync(path));
+
+// 독립된 브라우저 프로필에서 생성한 HTML의 공개 컨트롤을 누른다.
+function exercise() {
+  const query = selector => document.querySelector(selector);
+  const click = selector => query(selector).click();
+  const main = '[data-id="draft"] ';
+  const child = '[data-id="illustrations"] ';
+  const check = (ok, label) => { if (!ok) throw Error(label); };
+  const day = index => {
+    const rect = document.querySelectorAll('.day')[index].getBoundingClientRect();
+    return rect.left + rect.width / 2;
+  };
+  const drag = (selector, index, cancel = false) => {
+    const target = query(main + selector);
+    const rect = target.getBoundingClientRect();
+    const emit = (name, x) => target.dispatchEvent(new PointerEvent(name, {
+      bubbles: true, pointerId: 1, clientX: x, clientY: rect.top + 8
+    }));
+    emit('pointerdown', rect.left + rect.width / 2);
+    emit('pointermove', day(index));
+    check(query('.drag-preview'), '기간 미리보기');
+    if (cancel) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    emit('pointerup', day(index));
+  };
+  try {
+    const saved = () => JSON.parse(localStorage.getItem('todo-map-editor:publishing')).data;
+    const parent = () => saved().groups[0].todos[1];
+    if (location.hash === '#reload') {
+      check(query('.total span').textContent.startsWith('9개'), '브라우저 복원');
+      check(parent().subtasks.at(-1).title === '제목 다듬기', '부 작업 복원');
+    } else {
+      check(query('.total span').textContent === '8개 중 2개 완료', '공동 작업 개수');
+      check(query(main + '.rest').textContent === '+1', '작업자 축약');
+      click(main + '[aria-expanded]');
+      check(!query(child + '.by'), '접기');
+      click('nav button:last-child');
+      check(query(child + '.by') && query(main + '.t'), '부 작업만 담당하는 사람의 필터');
+      click('nav button');
+      click(child + '.by');
+      click('#quick input[value="준호"]');
+      click('#quick .primary');
+      check(parent().subtasks[1].by.length === 3, '여러 작업자 추가');
+      click('#notice button');
+      check(parent().subtasks[1].by.length === 2, '실행 취소');
+      drag('[data-edge=end]', 4);
+      check(parent().end === '2027-01-01', '마감일 이동');
+      drag('[data-edge=start]', 2);
+      check(parent().start === '2026-12-30', '시작일 이동');
+      drag('[data-edge=end]', 5, true);
+      check(parent().end === '2027-01-01', '드래그 취소');
+      drag('[data-edge=end]', 8);
+      check(parent().end === '2027-01-01', '후속 작업 마감 보호');
+      click(main + '.child-controls button:last-child');
+      const input = query('.draft input');
+      input.value = '제목 다듬기';
+      input.dispatchEvent(new Event('input'));
+      click('.draft .by');
+      click('#quick input[value="서연"]');
+      click('#quick .primary');
+      click('.draft .submit');
+      check(parent().subtasks.at(-1).by.join() === '민지,준호', '새 부 작업 작업자');
+      document.body.dataset.saved = encodeURIComponent(JSON.stringify(saved()));
+    }
+    document.body.dataset.test = 'passed';
+  } catch (error) {
+    document.body.dataset.test = error.message;
+  }
+}
+
+test('차트 편집, 기간 조절, 공동 작업, 저장·복원', { skip: !chrome && 'CHROME_PATH 필요' }, () => {
+  const html = build(example());
+  writeFileSync(output, html.replace('</body>', () =>
+    '<script>document.fonts.ready.then(() => setTimeout(' + exercise.toString() + ', 100))</script></body>'));
+  function run(hash = '') {
+    const dom = execFileSync(chrome, [
+      '--headless=new', '--disable-gpu', '--no-first-run', '--disable-background-networking',
+      '--user-data-dir=' + join(tmp, 'profile'), '--virtual-time-budget=1500', '--window-size=1280,720',
+      '--dump-dom', pathToFileURL(output).href + hash
+    ], { encoding: 'utf8', timeout: 30000, stdio: 'pipe', maxBuffer: 8 << 20 });
+    assert.equal(dom.match(/data-test="([^"]*)"/)?.[1], 'passed');
+    return dom;
+  }
+  const dom = run();
+  run('#reload');
+  build(JSON.parse(decodeURIComponent(dom.match(/data-saved="([^"]+)"/)[1])));
+});

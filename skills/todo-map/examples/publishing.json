@@ -1,0 +1,31 @@
+{
+  "id": "publishing",
+  "title": "소식지 발행 일정",
+  "from": "2026-12-28",
+  "fields": ["취재", "집필", "교정", "제작"],
+  "groups": [
+    {
+      "name": "기획 기사",
+      "todos": [
+        { "id": "interview", "title": "인터뷰 진행", "by": ["민지"], "field": ["취재"], "end": "2026-12-29", "done": true },
+        {
+          "id": "draft", "title": "원고 작성", "by": ["민지", "준호", "서연"], "field": ["집필"],
+          "after": ["interview"], "start": "2026-12-31", "end": "2026-12-31",
+          "subtasks": [
+            { "id": "quotes", "title": "인용문 확인", "by": ["준호"], "field": ["교정"], "done": true },
+            { "id": "illustrations", "title": "삽화 정리", "by": ["서연", "지우"], "field": ["제작"] }
+          ]
+        },
+        { "id": "proof", "title": "최종 교정", "by": ["준호"], "field": ["교정"], "after": ["draft"], "start": "2027-01-04", "end": "2027-01-04" },
+        { "id": "guest", "title": "외부 필진 섭외", "by": ["민지"], "field": ["취재"], "start": "2026-12-31", "end": "2026-12-31" }
+      ]
+    },
+    {
+      "name": "발행 준비",
+      "todos": [
+        { "id": "cover", "title": "표지 시안 제작", "by": ["준호", "서연"], "field": ["제작"], "start": "2026-12-30", "end": "2026-12-31" },
+        { "id": "send", "title": "발송 예약", "by": ["준호"], "field": ["교정"], "after": ["cover"], "start": "2027-01-05", "end": "2027-01-05" }
+      ]
+    }
+  ]
+}

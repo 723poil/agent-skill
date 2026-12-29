@@ -25,6 +25,15 @@ node skills/todo-map/scripts/build.mjs skills/todo-map/examples/todo-map.json \
   -o .build/todo-map.html --png .build/todo-map.png
 ```
 
+[공동 작업 예제](skills/todo-map/examples/publishing.json)로 주 작업과 부 작업을 편집해 볼 수 있다. 브라우저에서 바꾼 내용을 다시 생성할 때는 **파일로 저장**으로 내보낸 JSON을 사용한다.
+
+```sh
+node skills/todo-map/scripts/build.mjs skills/todo-map/examples/publishing.json -o .build/publishing.html
+node --test skills/todo-map/tests/roadmap.test.mjs
+```
+
+테스트는 기존 JSON과 부 작업의 유효성을 검사한다. Chrome이나 Edge가 있으면 임시 프로필로 차트 편집과 저장·복원도 검사한다. 브라우저 경로를 자동으로 찾지 못하면 `CHROME_PATH`로 지정할 수 있다.
+
 개인 일정 데이터와 결과물은 저장소 밖의 `~/todo-maps/`에 둔다.
 
 ## 버전 기록
