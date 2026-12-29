@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Todo 맵</title>
+<!-- 이 데이터만 바뀐다. 형식은 SKILL.md 참고 -->
+<script type="application/json" id="data">
+{"id":"empty","title":"Todo 맵","from":"2026-01-05","fields":["작업"],"groups":[]}
+</script>
+<style>
+:root{--bg:#eef0f5;--panel:#fff;--ink:#171c2b;--sub:#697187;--off:#f7f8fb;--today:#e5484d;--wire:#8a92a6;--tint:17%;
+  --f0:#5753d9;--f2:#0b8f86;--f1:#d0602a;--f3:#c23b78;--f4:#7d8416;--f5:#2477c2;}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1016;--panel:#141821;--ink:#eceff6;--sub:#9aa3b7;--off:#11151d;--today:#ff7479;--wire:#7d879d;--tint:27%;
+  --f0:#9a97ff;--f2:#3ecabd;--f1:#f79a68;--f3:#ff8fbd;--f4:#cdd45c;--f5:#77b7ff;}}
+*{box-sizing:border-box}
+html{scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.3 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+main{max-width:1480px;margin:0 auto;padding:44px 28px}
+nav{display:inline-flex;flex-wrap:wrap;gap:2px;margin:0 6px 16px;padding:4px;border-radius:20px;background:color-mix(in srgb,var(--ink) 7%,var(--bg))}
+nav button{border:0;border-radius:99px;padding:7px 14px;background:none;color:var(--sub);font:600 13.5px/18px inherit;font-family:inherit;cursor:pointer}
+nav button:hover{color:var(--ink)}
+nav button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+nav button[aria-pressed=true]{background:var(--panel);color:var(--ink)}
+nav small{margin-left:5px;font-size:12px;font-weight:500;color:var(--sub)}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px;margin:0 6px 22px}
+h1{font-size:30px;line-height:1.15;letter-spacing:-.045em;font-weight:800;margin:0}
+.total{display:flex;align-items:center;gap:14px;color:var(--sub);font-size:13.5px;white-space:nowrap}
+.total div{display:flex;gap:4px}
+.total i{width:20px;height:7px;border-radius:9px;background:var(--full);opacity:.28}
+.total i.f{opacity:1}
+.legend{display:flex;gap:16px;margin:0 auto 5px 8px;font-size:13.5px;font-weight:600}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend span::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--full)}
+.panel{background:var(--panel);border-radius:26px;overflow-x:auto;box-shadow:0 1px 2px #171c2b0f,0 28px 60px -40px #171c2b59}
+.board{position:relative}
+.day{position:absolute;top:0;bottom:0}
+.day.off{background:var(--off)}
+.day span{position:absolute;top:46px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--sub);font-size:11.5px}
+.day b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700;color:var(--ink)}
+.day.off b{color:var(--sub);font-weight:500}
+.day.nowday::before{content:"";position:absolute;top:42px;left:50%;width:50px;margin-left:-25px;height:56px;border-radius:16px;background:color-mix(in srgb,var(--today) 12%,transparent)}
+.nowday span{color:var(--today);font-weight:700}
+.nowday b,.nowday.off b{background:var(--today);color:var(--panel);font-weight:700}
+.month{position:absolute;z-index:1;top:18px;font-weight:700;font-size:14px;letter-spacing:-.02em;white-space:nowrap}
+.zone{position:absolute;height:36px;border-bottom:3px solid var(--ink)}
+.zone h2{margin:0;display:flex;align-items:baseline;gap:8px;font-size:17px;line-height:24px;letter-spacing:-.035em;font-weight:800;color:var(--ink);white-space:nowrap}
+.zone small{font-size:12px;font-weight:500;letter-spacing:0;color:var(--sub)}
+.zone em{margin-left:auto;font-style:normal;font-size:13px;letter-spacing:0;font-weight:700}
+.board>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wire{fill:none;stroke:var(--wire);stroke-width:2;transition:opacity .15s}
+.port{fill:var(--wire);stroke:var(--panel);stroke-width:2}
+.todo{position:absolute;min-height:82px;border-radius:20px;background:var(--soft);transition:opacity .15s}
+.todo:hover{background:var(--hover)}
+.in{padding:11px 12px 11px 14px}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+.t{font-weight:700;letter-spacing:-.04em;font-size:14px;line-height:18px;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.check{order:1;flex:none;width:18px;height:18px;padding:0;border-radius:50%;border:0;background:color-mix(in srgb,var(--panel) 55%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--d) 60%,var(--panel));cursor:pointer;display:grid;place-items:center}
+.check:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.check svg{width:10px;height:10px;stroke:var(--d);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.check:hover svg{opacity:.45}.done .check{background:var(--panel);box-shadow:none}.done .check svg{opacity:1}
+.when{white-space:nowrap;margin-top:2px;font-size:11.5px;color:color-mix(in srgb,var(--c) 45%,var(--sub))}
+.note{margin-top:6px;font-size:12px;line-height:17px;word-break:keep-all;overflow-wrap:anywhere}
+.by{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0 0 -2px}
+.by span{white-space:nowrap;padding:0 6px;border-radius:99px;background:var(--panel);color:var(--ink);font-size:11px;line-height:19px;font-weight:600;letter-spacing:-.03em}
+/* 끝낸 Todo는 분야 색으로 꽉 채운다 */
+.done,.done:hover{background:var(--full)}
+.done .t,.done .note{color:var(--panel)}.done .when{color:color-mix(in srgb,var(--panel) 82%,var(--c))}
+.measure{width:max-content;visibility:hidden}.measure .t,.measure .note,.measure .by{max-width:var(--cap)}
+.dim .todo:not(.on){opacity:.3}.dim .wire:not(.on){opacity:.12}.dim .port{opacity:0}
+</style>
+</head>
+<body>
+<main>
+<header><h1></h1><div class="legend"></div><div class="total"><span></span><div></div></div></header>
+<nav aria-label="작업자 선택"></nav>
+<div class="panel"><div class="board"></div></div>
+</main>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent),DAY=864e5,NS='http://www.w3.org/2000/svg';
+const num=s=>Date.parse(s+'T00:00:00Z')/DAY, dt=n=>new Date(n*DAY), dow=n=>dt(n).getUTCDay();
+const board=document.querySelector('.board'), all=D.groups.flatMap(g=>g.todos);
+// 막대 시작일: drawFrom, start, 앞 Todo가 끝난 다음 날, 맵 시작일 순서로 정한다
+const byId=new Map(all.map(t=>[t.id,t]));
+all.forEach(t=>{
+  t.b=num(t.end);
+  const prev=Math.max(...(t.after||[]).map(id=>num(byId.get(id).end)+1),-Infinity);
+  t.a=Math.min(t.b,t.drawFrom?num(t.drawFrom):t.start?num(t.start):prev<=t.b&&prev>num(D.from)?prev:num(D.from));
+});
+const from=Math.min(...all.map(t=>t.a)), to=Math.max(...all.map(t=>t.b)), days=to-from+1;
+const n=new Date(), today=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/DAY;
+// 체크 상태는 이 브라우저에만 저장한다
+const KEY='todo-map:'+D.id; let saved={}; try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+all.forEach(t=>t.done=saved[t.id]??!!t.done);
+const el=(c,p=board,txt,tag='div')=>{const e=document.createElement(tag);if(c)e.className=c;if(txt!=null)e.textContent=txt;p.append(e);return e};
+const md=n=>`${dt(n).getUTCMonth()+1}/${dt(n).getUTCDate()}`, 
+  // 시작일을 모르면 마감일만 적는다
+  span=(list,a,b)=>list.some(t=>!t.start)?md(b)+'까지':a===b?md(a):`${md(a)}~${md(b)}`;
+const PAD=30,TOP=116,HEAD=50,GAP=12,BUSY=46,EMPTY=38;
+
+// 분야가 하나면 단색, 여러 개면 그라데이션으로 칠한다
+const FIELDS=D.fields;
+function paint(e,field){
+  const c=field.map(f=>`var(--f${FIELDS.indexOf(f)})`);
+  const fill=p=>{const m=c.map(v=>`color-mix(in srgb,${v} ${p},var(--panel))`);return m[1]?`linear-gradient(100deg,${m.join(',')})`:m[0]};
+  for(const[k,v]of Object.entries({'--c':c[0],'--d':c.at(-1),'--soft':fill('var(--tint)'),'--hover':fill('calc(var(--tint) + 8%)'),'--full':fill('100%')}))e.style.setProperty(k,v);
+}
+// 작업자를 고르면 그 사람이 포함된 Todo만 보여준다. null이면 전체
+let who=null;
+const shown=t=>!who||t.by.includes(who);
+// 가려진 Todo를 거치는 연결은 그 앞의 보이는 Todo로 잇는다
+const before=t=>[...new Set((t.after||[]).flatMap(id=>{const q=all.find(o=>o.id===id);return shown(q)?[id]:before(q)}))];
+function filters(){
+  const nav=document.querySelector('nav');nav.replaceChildren();
+  [null,...new Set(all.flatMap(t=>t.by))].forEach(name=>{
+    const b=el('',nav,name||'전체','button');b.type='button';b.setAttribute('aria-pressed',who===name);
+    el('',b,all.filter(t=>!name||t.by.includes(name)).length,'small');
+    b.onclick=()=>{who=name;filters();draw();[...nav.children].find(c=>c.getAttribute('aria-pressed')==='true').focus()};
+  });
+}
+function card(t){
+  const e=el('todo'+(t.done?' done':''));paint(e,t.field);
+  const c=el('in',e),top=el('top',c),q=el('check',top,null,'button');
+  q.setAttribute('role','checkbox');q.setAttribute('aria-checked',t.done);q.setAttribute('aria-label',t.title+' 완료');
+  q.innerHTML='<svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6"/></svg>';
+  q.onclick=()=>{t.done=!t.done;saved[t.id]=t.done;try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}draw()};
+  el('t',top,t.title,'span');el('when',c,span([t],t.a,t.b));if(t.note)el('note',c,t.note);const p=el('by',c);t.by.forEach(nm=>el('',p,nm,'span'));
+  return e;
+}
+function heading(z,e){
+  const list=z.s.todos.filter(shown),h=el('',e,z.s.name,'h2');el('',h,span(z.s.todos,z.a,z.b),'small');el('',h,`${list.filter(t=>t.done).length}/${list.length}`,'em');
+}
+// 날짜 칸 너비: Todo와 구간 이름이 들어갈 만큼 넓히고, 비어 있는 날은 좁게 둔다
+function dayWidths(zones,room){
+  let w;
+  for(const cap of [340,270,210,170,130]){ // 화면에 다 안 들어오면 제목을 더 일찍 줄바꿈한다
+    const need=[];
+    zones.forEach(z=>{
+      const h=el('zone measure');heading(z,h);need.push([z.a,z.b,h.offsetWidth+12]);h.remove();
+      z.s.todos.forEach(t=>{const e=card(t);e.classList.add('measure');e.style.setProperty('--cap',cap+'px');need.push([t.a,t.b,e.offsetWidth+12]);e.remove()});
+    });
+    const busy=Array.from({length:days},(_,i)=>all.some(t=>t.a<=from+i&&t.b>=from+i));
+    w=busy.map((v,i)=>from+i===today?50:v?BUSY:EMPTY);
+    need.sort((p,q)=>(p[1]-p[0])-(q[1]-q[0])).forEach(([a,b,n])=>{
+      const lack=n-w.slice(a-from,b-from+1).reduce((p,q)=>p+q,0);
+      if(lack>0)for(let i=a;i<=b;i++)w[i-from]+=lack/(b-a+1);
+    });
+    const sum0=w.reduce((p,q)=>p+q,0),free=Math.min(room-sum0,Math.max(sum0*.3,820-sum0));
+    if(free>=0){const share=busy.map(v=>v?1:.5),sum=share.reduce((p,q)=>p+q,0);return w.map((v,i)=>v+free*share[i]/sum)}
+  }
+  return w; // 그래도 넘치면 가로로 스크롤한다
+}
+
+function draw(){
+  board.replaceChildren(); board.classList.remove('dim');
+  const zones=D.groups.map(s=>({s,a:Math.min(...s.todos.map(t=>t.a)),b:Math.max(...s.todos.map(t=>t.b))}));
+  const wd=dayWidths(zones,Math.min(1480,document.documentElement.clientWidth)-56-PAD*2), at=[PAD];
+  wd.forEach((v,i)=>at.push(at[i]+v)); board.style.width=at[days]+PAD+'px';document.querySelector('main').style.maxWidth=at[days]+PAD+56+'px';
+  const x=d=>at[d-from]; // 그 날짜의 왼쪽 끝
+  const months=[];for(let i=from;i<=to;i++)if(i===from||dt(i).getUTCDate()===1)months.push(i);
+  if(months[1]&&x(months[1])-x(from)<90)months.shift();
+  months.forEach(i=>el('month',board,`${dt(i).getUTCFullYear()}년 ${dt(i).getUTCMonth()+1}월`).style.left=(x(i)+x(i+1))/2-12+'px');
+  for(let i=from;i<=to;i++){
+    const e=el('day'+([0,6].includes(dow(i))?' off':'')+(i===today?' nowday':''));
+    e.style.left=x(i)+'px';e.style.width=x(i+1)-x(i)+(i===to?PAD:0)+'px';
+    const s=el('',e,null,'span');el('',s,dt(i).getUTCDate(),'b');s.append(i===today?'오늘':'일월화수목금토'[dow(i)]);s.style.right=i===to?PAD+'px':0;
+  }
+  // 기간이 겹치지 않는 구간은 같은 높이에 나란히, 겹치면 아래 줄에 놓는다
+  const levels=[];
+  // 날짜 칸 너비는 전체 Todo로 정해서 작업자를 바꿔도 위치가 그대로다
+  zones.filter(z=>z.s.todos.some(shown)).forEach(z=>{z.v=levels.findIndex(l=>l.every(o=>z.a>o.b+1||z.b<o.a-1));if(z.v<0)z.v=levels.push([])-1;levels[z.v].push(z)});
+  const svg=document.createElementNS(NS,'svg');
+  svg.innerHTML=`<marker id="h" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 1.6 8.4 5 2 8.4Z" style="fill:var(--wire);stroke:var(--wire)" stroke-width="1.6" stroke-linejoin="round"/></marker>`;
+  board.append(svg);
+  const box={},ports=[];
+  let y=TOP;
+  levels.forEach(l=>{
+    let bottom=y;
+    l.forEach(z=>{
+      const h=el('zone');h.style.cssText=`left:${x(z.a)+5}px;top:${y}px;width:${x(z.b+1)-x(z.a)-10}px`;heading(z,h);
+      // 하루 이상 떨어진 Todo는 같은 줄에 놓는다
+      const rows=[];
+      z.s.todos.filter(shown).forEach(t=>{
+        const free=rows.find(r=>r.every(o=>t.a>o.b+1||t.b<o.a-1));
+        free?free.push(t):rows.push([t]);
+      });
+      let ty=y+HEAD;
+      rows.forEach(row=>{
+        let tall=0;
+        row.forEach(t=>{
+          const {a,b}=t,l=x(a)+5,w=x(b+1)-x(a)-10,e=card(t);
+          e.style.left=l+'px';e.style.top=ty+'px';e.style.width=w+'px';e.title=`${t.title}\n${t.field.join(', ')}\n${span([t],a,b)}\n${t.by.join(', ')}`;
+          e.onmouseenter=()=>focus(t.id);e.onmouseleave=()=>focus();
+          const hh=e.offsetHeight;box[t.id]={e,l,r:l+w,y:ty,m:ty+hh/2,b:ty+hh};tall=Math.max(tall,hh);
+        });
+        ty+=tall+GAP;
+      });
+      bottom=Math.max(bottom,ty);
+    });
+    y=bottom+20;
+  });
+  board.style.height=y+'px';
+  all.filter(shown).forEach(t=>before(t).forEach(id=>{
+    const s=box[id],d=box[t.id],dir=Math.sign(d.y-s.y),ex=d.l-7;let x0,y0,p;
+    if(!dir||(d.l-s.r>=34)){ // 옆으로 나가는 S자 곡선
+      x0=s.r;y0=s.m;const h=Math.max(12,(ex-x0)*.55);p=`M${x0} ${y0}C${x0+h} ${y0} ${ex-h} ${d.m} ${ex} ${d.m}`;
+    }else if(d.l-s.l>=34){ // 바로 이어지는 Todo는 카드 아래에서 휘어 들어간다
+      x0=Math.min(s.r-20,d.l-28);y0=dir>0?s.b:s.y;p=`M${x0} ${y0}C${x0} ${y0+(d.m-y0)*.75} ${x0+2} ${d.m} ${ex} ${d.m}`;
+    }else{ // 거의 같은 날 시작하면 왼쪽으로 돌아 들어간다
+      x0=s.l;y0=s.m;const c=Math.min(x0,d.l)-32;p=`M${x0} ${y0}C${c} ${y0} ${c} ${d.m} ${ex} ${d.m}`;
+    }
+    const dot=document.createElementNS(NS,'circle');dot.setAttribute('class','port');dot.setAttribute('cx',x0);dot.setAttribute('cy',y0);dot.setAttribute('r',5);
+    const w=document.createElementNS(NS,'path');w.setAttribute('class','wire');w.setAttribute('d',p);w.setAttribute('marker-end','url(#h)');w.dataset.a=id;w.dataset.b=t.id;svg.append(w);ports.push(dot);
+  }));
+  // 시작점은 카드 위에 얹어 보이게 따로 그린다
+  const top=document.createElementNS(NS,'svg');top.append(...ports);board.append(top);
+  function focus(id){
+    board.classList.toggle('dim',!!id);const on=new Set([id]);
+    svg.querySelectorAll('.wire').forEach(w=>{const hit=id&&(w.dataset.a===id||w.dataset.b===id);w.classList.toggle('on',!!hit);if(hit){on.add(w.dataset.a);on.add(w.dataset.b)}});
+    for(const k in box)box[k].e.classList.toggle('on',on.has(k));
+  }
+  document.querySelector('.total span').textContent=`${all.filter(shown).length}개 중 ${all.filter(t=>shown(t)&&t.done).length}개 완료`;
+  const bar=document.querySelector('.total div');bar.replaceChildren();
+  all.filter(shown).forEach(t=>paint(el(t.done?'f':'',bar,null,'i'),t.field));
+}
+document.querySelector('h1').textContent=document.title=D.title;
+FIELDS.forEach(f=>paint(el('',document.querySelector('.legend'),f,'span'),[f]));
+if(all.length){filters();draw();document.fonts.ready.then(draw);addEventListener('resize',draw);}
+</script>
+</body>
+</html>

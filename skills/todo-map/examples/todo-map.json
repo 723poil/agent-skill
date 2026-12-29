@@ -1,0 +1,23 @@
+{
+  "id": "example",
+  "title": "Todo 로드맵",
+  "from": "2026-03-02",
+  "fields": ["백엔드", "프론트", "디자인"],
+  "groups": [
+    {
+      "name": "회원가입",
+      "todos": [
+        { "id": "signup-design", "title": "가입 화면 시안", "field": ["디자인"], "by": ["민지"], "end": "2026-03-03" },
+        { "id": "signup-build", "title": "가입 API와 화면 개발", "field": ["백엔드", "프론트"], "by": ["준호", "서연"], "start": "2026-03-04", "end": "2026-03-06", "after": ["signup-design"] },
+        { "id": "signup-release", "title": "가입 기능 운영 배포", "field": ["백엔드"], "by": ["준호"], "start": "2026-03-09", "end": "2026-03-09", "after": ["signup-build"], "note": "앱 심사가 끝난 뒤 배포한다." }
+      ]
+    },
+    {
+      "name": "알림",
+      "todos": [
+        { "id": "push-api", "title": "푸시 발송 API 개발", "field": ["백엔드"], "by": ["준호"], "end": "2026-03-05" },
+        { "id": "push-qa", "title": "푸시 QA", "field": ["프론트"], "by": ["서연"], "end": "2026-03-10", "drawFrom": "2026-03-09", "after": ["push-api"] }
+      ]
+    }
+  ]
+}
