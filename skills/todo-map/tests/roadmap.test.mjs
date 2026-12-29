@@ -71,7 +71,8 @@ function exercise() {
   };
   try {
     checkSpan('cover', '2026-12-30', '2027-01-17');
-    checkSpan('send', '2027-01-18', '2027-01-18');
+    checkSpan('proof', '2027-01-04', '2027-01-04');
+    check(query('[data-id="send"] .when').textContent === '1/31까지', '마감 문구');
     const center = el => el.getBoundingClientRect().top + el.offsetHeight / 2;
     const manage = query('#edit-fields');
     const badges = [...document.querySelectorAll('.legend button')];
@@ -82,15 +83,18 @@ function exercise() {
     const parent = () => saved().groups[0].todos[1];
     if (location.hash === '#reload') {
       check(linked(), '선행 작업 연결 복원');
+      checkSpan('send', '2027-01-18', '2027-01-31');
       check(query('.total span').textContent.startsWith('9개'), '브라우저 복원');
       check(parent().subtasks.at(-1).title === '제목 다듬기', '부 작업 복원');
     } else {
       check(!linked(), '지정하지 않은 선행 작업');
+      checkSpan('send', '2026-12-28', '2027-01-31');
       click('[data-id="send"] .more');
       click('#quick [aria-label="선행 작업 연결"]');
       click('#quick input[value="cover"]');
       click('#quick .primary');
       check(linked() && saved().groups[1].todos[1].after.includes('cover'), '선행 작업 연결 및 저장');
+      checkSpan('send', '2027-01-18', '2027-01-31');
       check(query('.total span').textContent === '8개 중 2개 완료', '공동 작업 개수');
       check(query(main + '.rest').textContent === '+1', '작업자 축약');
       click(main + '[aria-expanded]');
@@ -134,7 +138,8 @@ test('기간 표시와 조절, 분야 정렬, 선행 작업 연결, 공동 작�
   const data = example();
   data.groups[1].todos.find(t => t.id === 'cover').end = '2027-01-17';
   const send = data.groups[1].todos.find(t => t.id === 'send');
-  send.start = send.end = '2027-01-18';
+  delete send.start;
+  send.end = '2027-01-31';
   send.after = [];
   const html = build(data);
   writeFileSync(output, html.replace('</body>', () =>
