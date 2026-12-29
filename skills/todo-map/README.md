@@ -6,11 +6,13 @@
 
 ## 설치
 
-저장소 루트에서 실행합니다. Node.js 18 이상이 필요합니다.
+Git과 Node.js 22.20.0 이상이 설치되어 있으면 어느 폴더에서든 다음 명령으로 전역 설치할 수 있습니다.
 
 ```sh
-make install skill=todo-map
+npx skills add 723poil/agent-skill --skill todo-map -g
 ```
+
+Codex와 Claude Code에 함께 설치하려면 명령 끝에 `-a codex -a claude-code`를 붙이세요. 스킬을 직접 수정할 때는 [개발용 설치](../../README.md#개발용-설치)를 따르세요.
 
 설치 후 Codex나 Claude Code의 새 세션에서 이렇게 요청할 수 있습니다.
 
@@ -37,7 +39,7 @@ make install skill=todo-map
 
 ## 예제 실행
 
-스킬을 설치하지 않아도 저장소 루트에서 예제 JSON을 HTML로 변환할 수 있습니다.
+스킬을 설치하지 않아도 Node.js 18 이상으로 저장소 루트에서 예제 JSON을 HTML로 변환할 수 있습니다.
 
 ```sh
 node skills/todo-map/scripts/build.mjs skills/todo-map/examples/publishing.json -o .build/publishing.html
