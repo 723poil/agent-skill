@@ -3,3 +3,17 @@
 .env
 .env.*
 node_modules/
+
+# 개인 일정과 로컬 내보내기 파일
+/todo-maps/
+/private/
+/*.json
+/*.html
+/*.png
+/skills/todo-map/**/*.json
+/skills/todo-map/**/*.html
+/skills/todo-map/**/*.png
+!/skills/todo-map/template.html
+!/skills/todo-map/examples/todo-map.json
+!/skills/todo-map/examples/publishing.json
+*.bundle
