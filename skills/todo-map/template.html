@@ -114,7 +114,7 @@ dialog footer{display:flex;gap:10px;align-items:center}
 dialog footer p{margin-right:auto}
 dialog .primary,#quick .primary{background:var(--today);color:var(--panel);border:0;padding-inline:20px}
 dialog .primary:hover{background:var(--today);filter:brightness(.95)}
-.actions{display:flex;align-items:center;gap:8px}
+.actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .actions button,.empty-add{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;border:1px solid var(--line);background:var(--panel);font-weight:600;padding:7px 12px;border-radius:10px}
 .actions button:hover,.empty-add:hover{background:var(--tile)}
 .actions .primary,.actions .primary:hover{background:var(--today);color:var(--panel);border-color:transparent}
@@ -287,16 +287,67 @@ dialog .danger{color:var(--sun)}
 .drag-range::before,.drag-range::after{content:"";position:absolute;top:calc(50% - 11px);height:22px;width:8px;background:var(--today);border-radius:5px}
 .drag-range::before{left:-4px}.drag-range::after{right:-4px}
 .board.dragging .day-add{display:none}
+/* 차트의 같은 날짜 열 위에서 내보낼 범위를 고른다. */
+.selecting :is(header .actions,.toolbar,.child-controls button+button,.quick-add,.empty-add),.selecting~#notice{display:none}
+#image-export{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;padding:18px;margin-bottom:16px;background:var(--panel);border-radius:17px}
+#image-export strong,#image-export output{display:flex;align-items:center;gap:14px;font-size:17px;letter-spacing:-.025em}
+#image-export strong svg{width:42px;height:42px;padding:12px;border-radius:12px;color:var(--today);background:color-mix(in srgb,var(--today) 10%,var(--panel))}
+#image-export small{font-size:13px;font-weight:500;color:var(--sub)}
+#image-export output{font-weight:700;flex-wrap:wrap}
+#image-export output small{padding:7px 15px;background:color-mix(in srgb,var(--today) 10%,var(--panel));color:var(--today);font-weight:650;border-radius:20px}
+#image-export button:disabled{opacity:.45;cursor:default}
+#image-export button{min-height:36px;padding-inline:18px;gap:9px}
+#image-export .dialog-error{flex-basis:100%}
+.selecting .dates{cursor:crosshair;touch-action:none;user-select:none}
+.selecting .dates::before{content:"";position:absolute;top:32px;bottom:0;left:var(--range-left);right:var(--range-right);border-radius:10px 10px 0 0;background:color-mix(in srgb,var(--today) 10%,var(--panel))}
+.selecting .day.outside{opacity:.33}
+.selecting .day.endpoint b{width:34px;border-radius:10px;background:var(--today);color:var(--panel)}
+.selecting .day.endpoint span{color:var(--today);font-weight:700}
+.range-line{position:absolute;left:var(--range-left);right:var(--range-right);bottom:-1px;height:3px;background:var(--today)}
+.range-grip{position:absolute;bottom:16px;width:24px;height:36px;padding:0;cursor:ew-resize;touch-action:none;display:grid;place-items:center}
+.range-grip.start{left:-12px}
+.range-grip.end{right:-12px}
+.range-grip::before,.range-grip::after{content:"";position:absolute}
+.range-grip::before{height:36px;width:14px;border-radius:8px;background:var(--today)}
+.range-grip::after{height:12px;width:3px;border-inline:1.5px solid var(--panel)}
+.selecting .board::before,.selecting .board::after{content:"";position:absolute;inset-block:0;background:color-mix(in srgb,var(--panel) 70%,transparent);z-index:2;border:0 solid color-mix(in srgb,var(--today) 75%,var(--panel))}
+.selecting .board::before{left:0;width:var(--range-left);border-right-width:2px}
+.selecting .board::after{right:0;width:var(--range-right);border-left-width:2px}
+@media(min-width:1150px){#image-export output{padding-left:40px;border-left:1px solid var(--line)}}
+.print-map{max-width:none;max-height:none;background:var(--bg)}
+.print-map .legend{overflow:visible;max-height:none}
+.print-map header strong{font-size:16px}
+.print-map .panel{overflow:hidden}
+.print-map :is(.corner,.dates,.domains,.month span){position:relative;left:auto;top:auto}
+.print-map :is(.handle,.more,.child-controls,.quick-add,.empty-add){display:none}
+.print-map .todo .in{padding-bottom:10px}
+.print-map .subtask{display:grid;grid-template-columns:16px auto 1fr 16px}
+.print-map .subtask .t{grid-column:2/4}
+.print-map .subtask .check{grid-area:1/4;margin:0}
+.print-map .subtask .when{grid-column:2}
+.print-map .subtask .by{grid-column:3/5;max-width:100%;min-width:0}
+.print-map .subtask .note{grid-column:2/5;padding:0}
 </style>
 </head>
 <body>
 <main>
 <header><div class="page-title"><img class="page-icon" alt=""><h1></h1></div><div class="actions"><div class="total"><span></span><div></div></div>
+  <button type="button" id="export-image" aria-controls="image-export">이미지 저장</button>
   <button type="button" id="export-map" title="현재 일정표를 JSON 파일로 저장">파일로 저장</button>
   <button type="button" id="edit-domains">도메인 관리</button>
   <button type="button" class="primary" id="new-task">일정 추가</button>
 </div></header>
 <div class="toolbar"><nav aria-label="작업자 선택"></nav><div class="field-tools"><div class="legend"></div><button id="edit-fields" type="button"><span>분야 관리</span></button></div></div>
+<form id="image-export" aria-label="이미지 저장" hidden>
+  <strong>이미지 저장 <small>날짜를 드래그하세요</small></strong>
+  <output><span></span><small></small></output>
+  <div class="actions">
+    <button type="button" id="all-days">전체 기간</button>
+    <button type="button" class="cancel">취소</button>
+    <button type="submit" class="primary"><span>PNG 저장</span></button>
+  </div>
+  <div class="dialog-error" role="alert" hidden></div>
+</form>
 <div class="panel" role="region" aria-label="Todo 일정표" tabindex="0">
   <div class="map">
     <div class="corner">업무 도메인
@@ -447,10 +498,10 @@ function persist(message){
     if(message)notify(message,previous);
   }catch{notify('저장에 실패했습니다. ‘파일로 저장’을 눌러 변경 사항을 보관하세요.')}
 }
-function download(data){
+function download(blob,name){
   const link=document.createElement('a');
-  link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
-  link.download=data.id+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  link.href=URL.createObjectURL(blob);
+  link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 }
 function commitChanges(message,focusId){
   calculate();
@@ -573,7 +624,7 @@ function message(dialog,text=''){
   error.hidden=!text;error.textContent=text;
 }
 for(const close of document.querySelectorAll('[data-close]'))close.onclick=()=>close.closest('dialog').close();
-document.querySelector('#export-map').onclick=()=>download(snapshot());
+document.querySelector('#export-map').onclick=()=>download(new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'}),D.id+'.json');
 plus(document.querySelector('#new-task')).onclick=()=>addTask();
 function option(parent,text,value,checked){
   const label=el('',parent,null,'label'),box=el('',label,null,'input');
@@ -955,8 +1006,9 @@ function editLinks(task,anchor){
 function owners(parent,t){
   const p=action(parent,'',t.title+' 작업자 변경 · '+t.by.join(', '),()=>pick(t,p,'by'));
   p.className='by';
-  for(const name of t.by.slice(0,2))el('',p,name,'span');
-  if(t.by.length>2)el('rest',p,'+'+(t.by.length-2),'span');
+  const names=p.closest('.print-map')?t.by:t.by.slice(0,2);
+  for(const name of names)el('',p,name,'span');
+  if(t.by.length>names.length)el('rest',p,'+'+(t.by.length-names.length),'span');
 }
 function fieldKey(parent,t){
   const button=action(parent,'',t.title+' 분야 변경 · '+(t.field.join(', ')||'미지정'),()=>pick(t,button,'field'));
@@ -970,8 +1022,9 @@ function card(t,parent=board,child=false){
   const title=action(top,t.title,t.title+' 일정 수정',()=>editTask(t));
   title.className='t';title.title=t.title+' · 일정 수정';
   const meta=child?e:el('meta',c);
-  const parentTask=parentOf.get(t);
-  const dateLabel=child?span([t],t.start?num(t.start):parentTask.a,num(t.end??parentTask.end)):span([t],t.a,t.b);
+  // 이미지는 카드 위치만 선택 범위에 맞추고 날짜 문구는 실제 일정대로 쓴다.
+  const original=byId.get(t.id),parentTask=parentOf.get(original);
+  const dateLabel=child?span([original],original.start?num(original.start):parentTask.a,num(original.end??parentTask.end)):span([original],original.a,original.b);
   const date=action(meta,dateLabel,'날짜 변경',()=>editTask(t,'start'));
   date.className='when';
   const more=action(meta,'',t.title+' 상세 수정',()=>editTask(t));more.className='more';
@@ -1140,7 +1193,7 @@ todayButton.onclick=()=>{
   const day=dates.querySelector('.nowday');
   if(day)panel.scrollLeft=day.offsetLeft+day.offsetWidth/2-(panel.clientWidth-domains.offsetWidth)/2;
 };
-let fitContents=()=>{};
+let selection=null,fitContents=()=>{};
 function trackCards(){
   // 레이아웃을 그릴 때만 좌표를 읽는다. 매 스크롤에는 바뀐 여백만 반영한다.
   const rows=[...board.querySelectorAll('.stack>.todo')].map(el=>{
@@ -1155,7 +1208,7 @@ function trackCards(){
   let last;
   fitContents=()=>{
     const start=panel.scrollLeft,end=start+panel.clientWidth-domains.offsetWidth;
-    if(editing)editing.form.style.left=(start+16)+'px';
+    if(editing&&!selection)editing.form.style.left=(start+16)+'px';
     if(start===last)return;
     last=start;
     for(const row of rows){
@@ -1199,7 +1252,7 @@ function buttonIcon(button,d){
   svg.append(path);button.prepend(svg);return button;
 }
 function plus(button){return buttonIcon(button,'M2 7H12 M7 2V12')}
-function heading(z,list){
+function heading(z,list,domains,shown){
   const h=el('zone',domains);
   const icon=icons.find(([pattern])=>pattern.test(z.s.name))?.[1]||'M3 5h7l2 3h9v11H3Z';
   h.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+icon+'"/></svg>';
@@ -1217,10 +1270,10 @@ function heading(z,list){
   return h;
 }
 // 모든 작업을 기준으로 폭을 계산해 필터를 바꿔도 날짜 열이 움직이지 않는다.
-function dayWidths(room){
+function dayWidths(room,board,roots,from,days){
   const widths=Array.from({length:days},(_,i)=>[0,6].includes(dow(from+i))?44:62);
   const measures=roots.map(t=>{
-    const e=card(t);
+    const e=card(t,board);
     e.classList.add('measure');
     return {t,e};
   });
@@ -1240,7 +1293,7 @@ function dayWidths(room){
   return widths.map(w=>w+free/days);
 }
 
-function drawCalendar(x){
+function drawCalendar(x,board,dates,from,to){
   const months=[];
   for(let i=from;i<=to;i++){
     if(i===from||dt(i).getUTCDate()===1)months.push(i);
@@ -1252,7 +1305,7 @@ function drawCalendar(x){
     const label=el('',e,null,'span');
     el('',label,dt(i).getUTCDate(),'b');
     label.append(i===today?'오늘':'일월화수목금토'[weekday]);
-    if(off)el('day-bg'+off).style.cssText=e.style.cssText;
+    if(off)el('day-bg'+off,board).style.cssText=e.style.cssText;
   }
   months.forEach((d,i)=>{
     const month=el('month',dates),width=x(months[i+1]??to+1)-x(d);
@@ -1265,11 +1318,12 @@ let cancelDrag,layoutWidth;
 function refreshLayout(){
   if(layoutWidth!==panel.clientWidth&&!quick.matches(':popover-open')&&!board.classList.contains('dragging'))draw();
 }
-function draw(){
-  cancelDrag?.();closeQuick();
-  const focused=editing?.form.contains(document.activeElement)?document.activeElement:null;
-  const left=panel.scrollLeft,topOffset=panel.scrollTop;
-  layoutWidth=panel.clientWidth;
+// 화면과 이미지에서 같은 열 너비, 카드 배치와 연결선을 사용한다.
+function layoutChart(panel,groups,from,to,editing,showAll=false){
+  const map=panel.querySelector('.map'),board=map.querySelector('.board');
+  const dates=map.querySelector('.dates'),domains=map.querySelector('.domains');
+  const roots=groups.flatMap(g=>g.todos),days=to-from+1;
+  const include=showAll?()=>true:shown;
   board.replaceChildren();dates.replaceChildren();domains.replaceChildren();
   const slots=[];
   let editorHeight=0;
@@ -1281,22 +1335,21 @@ function draw(){
     editing.height=editorHeight;
   }
   board.classList.remove('dim');
-  const zones=D.groups.map(s=>({s,a:Math.min(...s.todos.map(t=>t.a)),b:Math.max(...s.todos.map(t=>t.b))}));
+  const zones=groups.map(s=>({s,a:Math.min(...s.todos.map(t=>t.a)),b:Math.max(...s.todos.map(t=>t.b))}));
   const at=[PAD],room=panel.clientWidth-domains.offsetWidth;
-  for(const w of dayWidths(room-2*PAD))at.push(at.at(-1)+w);
+  for(const w of dayWidths(room-2*PAD,board,roots,from,days))at.push(at.at(-1)+w);
   map.style.setProperty('--width',Math.round(at[days]+PAD)+'px');
   const x=d=>Math.round(at[d-from]);
-  drawCalendar(x);
-  cancelDrag=enableDrag(at);
+  drawCalendar(x,board,dates,from,to);
   const svg=document.createElementNS(NS,'svg');
   svg.innerHTML=`<marker id="h" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 1.6 8.4 5 2 8.4Z" style="fill:var(--wire);stroke:var(--wire)" stroke-width="1.6" stroke-linejoin="round"/></marker>`;
   board.append(svg);
   const box=Object.create(null),ports=[];
   let y=0;
   for(const z of zones){
-    const list=z.s.todos.filter(visible);
-    if(!list.length&&who&&editing?.group!==z.s)continue;
-    const h=heading(z,list),rows=[];
+    const list=showAll?z.s.todos:z.s.todos.filter(visible);
+    if(!showAll&&!list.length&&who&&editing?.group!==z.s)continue;
+    const h=heading(z,list,domains,include),rows=[];
     const wideDays=new Set(list.filter(t=>t.a===t.b&&t.width===264).map(t=>t.a));
     for(const t of list){
       const available=x(t.b+1)-x(t.a);
@@ -1304,13 +1357,13 @@ function draw(){
       const w=t.a===t.b?Math.min(available-24,t.width):available-24;
       // 같은 날의 독립 카드는 주 작업과 왼쪽을 맞춰 들여쓴 부 작업과 구분한다.
       const l=t.a===t.b&&wideDays.has(t.a)?Math.round(x(t.a)+(available-264)/2):Math.round(x(t.a)+(available-w)/2);
-      const e=el('stack');
+      const e=el('stack',board);
       const main=card(t,e);
       e.style.left=l+'px';e.style.width=w+'px';
-      if(!shown(t))main.classList.add('context');
+      if(!include(t))main.classList.add('context');
       main.title='카드 이동 · 양 끝으로 기간 조절 · 클릭하여 일정 수정';
-      if(!folded.has(t.id)){
-        for(const child of t.subtasks??[])if(shown(child)){
+      if(showAll||!folded.has(t.id)){
+        for(const child of t.subtasks??[])if(include(child)){
           const row=card(child,e,true);
           if(child.start&&num(child.start)>t.a){
             const indent=x(num(child.start))-x(t.a)-26;
@@ -1350,7 +1403,7 @@ function draw(){
     const height=Math.max(120,content+16+GAP,h.offsetHeight);
     h.style.height=height+'px';
     slots.push({domain:z.s,top:y,bottom:y+height,rows});
-    if(y)el('rule').style.top=(y-1)+'px';
+    if(y)el('rule',board).style.top=(y-1)+'px';
     let ty=y+(height-content-GAP+16)/2;
     if(adding&&!rows.length)editing.form.style.top=(ty+8)+'px';
     for(const [i,row] of rows.entries()){
@@ -1371,6 +1424,41 @@ function draw(){
     y+=height;
   }
   board.style.height=y+'px';
+  for(const t of roots)if(box[t.id])for(const id of showAll?t.after??[]:before(t)){
+    if(!box[id])continue;
+    const s=box[id],d=box[t.id],dir=Math.sign(d.y-s.y),ex=d.l-7;let x0,y0,p;
+    if(!dir||(d.l-s.r>=34)){ // 옆으로 나가는 S자 곡선
+      x0=s.r;y0=s.m;const h=Math.max(12,(ex-x0)*.55);p=`M${x0} ${y0}C${x0+h} ${y0} ${ex-h} ${d.m} ${ex} ${d.m}`;
+    }else if(d.l-s.l>=34){ // 바로 이어지는 Todo는 카드 아래에서 휘어 들어간다
+      x0=Math.min(s.r-20,d.l-28);y0=dir>0?s.b:s.y;p=`M${x0} ${y0}C${x0} ${y0+(d.m-y0)*.75} ${x0+2} ${d.m} ${ex} ${d.m}`;
+    }else{ // 거의 같은 날 시작하면 왼쪽으로 돌아 들어간다
+      x0=s.l;y0=s.m;const c=Math.min(x0,d.l)-32;p=`M${x0} ${y0}C${c} ${y0} ${c} ${d.m} ${ex} ${d.m}`;
+    }
+    const dot=document.createElementNS(NS,'circle');dot.setAttribute('class','port');dot.setAttribute('cx',x0);dot.setAttribute('cy',y0);dot.setAttribute('r',5);
+    const w=document.createElementNS(NS,'path');w.setAttribute('class','wire');w.setAttribute('d',p);w.setAttribute('marker-end','url(#h)');w.dataset.a=id;w.dataset.b=t.id;svg.append(w);ports.push(dot);
+  }
+  // 시작점은 카드 위에 얹어 보이게 따로 그린다
+  const top=document.createElementNS(NS,'svg');top.append(...ports);board.append(top);
+  function focus(id){
+    board.classList.toggle('dim',!!id&&!board.classList.contains('dragging'));const on=new Set([id]);
+    svg.querySelectorAll('.wire').forEach(w=>{const hit=id&&(w.dataset.a===id||w.dataset.b===id);w.classList.toggle('on',!!hit);if(hit){on.add(w.dataset.a);on.add(w.dataset.b)}});
+    for(const k in box)box[k].e.classList.toggle('on',on.has(k));
+  }
+  return {slots,room,at,x,svg};
+}
+function draw(){
+  cancelDrag?.();closeQuick();
+  const focused=editing?.form.contains(document.activeElement)?document.activeElement:null;
+  const left=panel.scrollLeft,topOffset=panel.scrollTop;
+  layoutWidth=panel.clientWidth;
+  if(selection){
+    const {x}=layoutChart(panel,D.groups,from,to,null,true);
+    cancelDrag=enableRange(x);
+    panel.scrollLeft=left;panel.scrollTop=topOffset;updateControls();trackCards();
+    return;
+  }
+  const {slots,room,at,x,svg}=layoutChart(panel,D.groups,from,to,editing);
+  cancelDrag=enableDrag(at);
   // 날짜별로 행을 찾아, 이미 차 있는 열에도 주 작업과 부 작업 묶음 아래에 삽입점을 둔다.
   const highlight=el('day-highlight');board.insertBefore(highlight,svg);
   highlight.hidden=true;
@@ -1421,30 +1509,201 @@ function draw(){
     add.style.left=cx+'px';add.style.top=cy+'px';
     mark(slot,day,day);
   };
-  roots.filter(visible).forEach(t=>before(t).forEach(id=>{
-    const s=box[id],d=box[t.id],dir=Math.sign(d.y-s.y),ex=d.l-7;let x0,y0,p;
-    if(!dir||(d.l-s.r>=34)){ // 옆으로 나가는 S자 곡선
-      x0=s.r;y0=s.m;const h=Math.max(12,(ex-x0)*.55);p=`M${x0} ${y0}C${x0+h} ${y0} ${ex-h} ${d.m} ${ex} ${d.m}`;
-    }else if(d.l-s.l>=34){ // 바로 이어지는 Todo는 카드 아래에서 휘어 들어간다
-      x0=Math.min(s.r-20,d.l-28);y0=dir>0?s.b:s.y;p=`M${x0} ${y0}C${x0} ${y0+(d.m-y0)*.75} ${x0+2} ${d.m} ${ex} ${d.m}`;
-    }else{ // 거의 같은 날 시작하면 왼쪽으로 돌아 들어간다
-      x0=s.l;y0=s.m;const c=Math.min(x0,d.l)-32;p=`M${x0} ${y0}C${c} ${y0} ${c} ${d.m} ${ex} ${d.m}`;
-    }
-    const dot=document.createElementNS(NS,'circle');dot.setAttribute('class','port');dot.setAttribute('cx',x0);dot.setAttribute('cy',y0);dot.setAttribute('r',5);
-    const w=document.createElementNS(NS,'path');w.setAttribute('class','wire');w.setAttribute('d',p);w.setAttribute('marker-end','url(#h)');w.dataset.a=id;w.dataset.b=t.id;svg.append(w);ports.push(dot);
-  }));
-  // 시작점은 카드 위에 얹어 보이게 따로 그린다
-  const top=document.createElementNS(NS,'svg');top.append(...ports);board.append(top);
-  function focus(id){
-    board.classList.toggle('dim',!!id&&!board.classList.contains('dragging'));const on=new Set([id]);
-    svg.querySelectorAll('.wire').forEach(w=>{const hit=id&&(w.dataset.a===id||w.dataset.b===id);w.classList.toggle('on',!!hit);if(hit){on.add(w.dataset.a);on.add(w.dataset.b)}});
-    for(const k in box)box[k].e.classList.toggle('on',on.has(k));
-  }
   document.querySelector('.total span').textContent=`${all.filter(shown).length}개 중 ${all.filter(t=>shown(t)&&t.done).length}개 완료`;
   const bar=document.querySelector('.total div');bar.replaceChildren();
   all.filter(shown).forEach(t=>paint(el(t.done?'f':'',bar,null,'i'),t.field));
   panel.scrollLeft=left;panel.scrollTop=topOffset;updateControls();trackCards();focused?.focus({preventScroll:true});
 }
+// 원본에서 계산한 시작일(선행 작업, drawFrom 포함)을 기준으로 겹치는 구간만 배치한다.
+function imageGroups(start,end){
+  const overlaps=(a,b)=>a<=end&&b>=start;
+  return D.groups.map(group=>{
+    const todos=group.todos.filter(t=>overlaps(t.a,t.b)).map(t=>{
+      const subtasks=(t.subtasks??[]).filter(c=>overlaps(c.start?num(c.start):t.a,num(c.end??t.end)))
+        .map(c=>({...c,start:c.start&&isoDate(Math.max(start,num(c.start))),end:c.end&&isoDate(Math.min(end,num(c.end)))}));
+      return {...t,a:Math.max(start,t.a),b:Math.min(end,t.b),subtasks};
+    });
+    return {...group,todos};
+  }).filter(g=>g.todos.length);
+}
+const imageDate=day=>isoDate(day).replace(/-0?/g,'. ');
+const imagePeriod=(start,end)=>start===end?imageDate(start):imageDate(start)+' – '+imageDate(end);
+function imageChart(start,end){
+  const groups=imageGroups(start,end);
+  const frame=el('',document.body);
+  frame.style.cssText='position:fixed;right:100%;top:0;width:760px;pointer-events:none';
+  try{
+    const main=el('print-map',frame,null,'main');
+    const header=el('',main,null,'header');
+    header.append(document.querySelector('.page-title').cloneNode(true));
+    const tasks=groups.flatMap(g=>g.todos.flatMap(members));
+    el('',header,imagePeriod(start,end),'strong');
+    const toolbar=el('toolbar',main);
+    toolbar.append(document.querySelector('.legend').cloneNode(true));
+    el('total',toolbar,'일정 '+tasks.length+'개 중 '+tasks.filter(t=>t.done).length+'개 완료');
+    const panel=el('panel',main),map=el('map',panel);
+    el('corner',map,'업무 도메인');
+    for(const name of ['dates','domains','board'])el(name,map);
+    layoutChart(panel,groups,start,end,null,true);
+    // 스크롤 영역을 남기지 않고 모든 행과 열에 맞춰 출력 크기를 정한다.
+    main.style.width=main.offsetWidth+map.offsetWidth-panel.clientWidth+'px';
+    const width=main.offsetWidth,height=Math.ceil(main.getBoundingClientRect().height);
+    const body=document.createElement('body');
+    body.append(document.querySelector('style').cloneNode(true),main);
+    return {width,height,body};
+  }finally{frame.remove()}
+}
+async function imagePng({width,height,body}){
+  // 큰 맵은 해상도만 낮춘다. 캔버스 한도 때문에 날짜나 아래쪽 카드를 잘라내지 않는다.
+  const scale=Math.min(2,16384/width,16384/height,Math.sqrt(32000000/(width*height)));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.floor(width*scale);canvas.height=Math.floor(height*scale);
+  const xml=new XMLSerializer().serializeToString(body);
+  const svg=`<svg xmlns="${NS}" width="${canvas.width}" height="${canvas.height}" viewBox="0 0 ${width} ${height}"><foreignObject width="100%" height="100%">${xml}</foreignObject></svg>`;
+  const img=new Image();
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  await img.decode();
+  canvas.getContext('2d').drawImage(img,0,0);
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+  if(!blob)throw Error('PNG 생성 실패');
+  return blob;
+}
+
+const exportBar=document.querySelector('#image-export'),openExport=document.querySelector('#export-image');
+const savePng=exportBar.querySelector('.primary');
+const photoIcon='M2 1.5h10q1 0 1 1v9q0 1-1 1H2q-1 0-1-1v-9q0-1 1-1Z M1 10l4-4 3 3 2-2 3 3 M9.5 4.5h0';
+buttonIcon(openExport,photoIcon);
+buttonIcon(exportBar.querySelector('strong'),photoIcon);
+buttonIcon(savePng,'M7 1v8 M3.5 5.5 7 9l3.5-3.5 M1 9v4h12V9');
+function setExportMode(active){
+  closeQuick();
+  const old=selection;
+  selection=active?{start:from,end:to,left:panel.scrollLeft,top:panel.scrollTop}:null;
+  panel.closest('main').classList.toggle('selecting',active);
+  exportBar.hidden=!active;
+  domains.inert=board.inert=active;
+  message(exportBar);
+  draw();
+  if(active)exportBar.querySelector('#all-days').focus({preventScroll:true});
+  else{
+    panel.scrollTo(old.left,old.top);
+    fitContents();updateControls();
+    openExport.focus({preventScroll:true});
+  }
+}
+openExport.onclick=()=>setExportMode(true);
+exportBar.querySelector('.cancel').onclick=()=>setExportMode(false);
+document.addEventListener('keydown',event=>{
+  if(selection&&event.key==='Escape'){event.preventDefault();setExportMode(false)}
+});
+
+// 월 경계와 주말, 카드 폭에 따라 각 날짜의 실제 너비가 다르다.
+function enableRange(x){
+  const line=el('range-line',dates);
+  const controller=new AbortController(),options={signal:controller.signal};
+  let drag,timer;
+  function grip(edge,label){
+    const button=el('range-grip '+edge,line,null,'button');
+    button.type='button';button.title=label;
+    button.setAttribute('role','slider');
+    button.setAttribute('aria-label',label);
+    button.onkeydown=event=>{
+      const day=selection[edge];
+      const next={ArrowLeft:day-1,ArrowRight:day+1,Home:from,End:to}[event.key];
+      if(next==null)return;
+      event.preventDefault();
+      adjust(edge,next);
+      button.scrollIntoView({block:'nearest',inline:'nearest'});
+    };
+    return button;
+  }
+  const first=grip('start','저장 시작일'),last=grip('end','저장 종료일');
+  function select(start,end){
+    selection.start=start;selection.end=end;
+    map.style.setProperty('--range-left',x(start)+'px');
+    map.style.setProperty('--range-right',x(to+1)+PAD-x(end+1)+'px');
+    for(let day=from;day<=to;day++){
+      const cell=dates.children[day-from];
+      cell.classList.toggle('outside',day<start||day>end);
+      cell.classList.toggle('endpoint',day===start||day===end);
+    }
+    for(const [button,value,min,max] of [[first,start,from,end],[last,end,start,to]]){
+      button.setAttribute('aria-valuemin',min-from+1);
+      button.setAttribute('aria-valuemax',max-from+1);
+      button.setAttribute('aria-valuenow',value-from+1);
+      button.setAttribute('aria-valuetext',isoDate(value));
+    }
+    const count=imageGroups(start,end).flatMap(g=>g.todos.flatMap(members)).length;
+    exportBar.querySelector('output span').textContent=imagePeriod(start,end);
+    exportBar.querySelector('output small').textContent=(end-start+1)+'일 · 일정 '+count+'개';
+    savePng.disabled=!count;
+    message(exportBar);
+  }
+  function adjust(edge,day){
+    if(edge==='start')select(Math.max(from,Math.min(day,selection.end)),selection.end);
+    else select(selection.start,Math.min(to,Math.max(day,selection.start)));
+  }
+  function dayAt(clientX){
+    const px=clientX-dates.getBoundingClientRect().left;
+    let day=from;
+    while(day<to&&px>=x(day+1))day++;
+    return day;
+  }
+  function move(clientX){
+    if(drag.edge&&Math.abs(clientX-drag.origin)<3&&!drag.moved)return;
+    drag.moved=true;
+    drag.x=clientX;
+    const day=dayAt(clientX);
+    if(day===drag.day)return;
+    drag.day=day;
+    if(drag.edge)adjust(drag.edge,day);
+    else select(Math.min(drag.anchor,day),Math.max(drag.anchor,day));
+  }
+  function stop(){
+    clearInterval(timer);
+    if(drag&&dates.hasPointerCapture(drag.id))dates.releasePointerCapture(drag.id);
+    drag=null;
+  }
+  dates.addEventListener('pointerdown',event=>{
+    if(event.button!==0||drag||exportBar.inert)return;
+    const edge=event.target===first?'start':event.target===last?'end':null;
+    // 조절점은 두 날짜의 경계에 걸치므로 처음에는 기존 날짜를 유지한다.
+    const day=edge?selection[edge]:dayAt(event.clientX);
+    drag={id:event.pointerId,edge,anchor:day,day,x:event.clientX,origin:event.clientX};
+    if(!edge)select(day,day);
+    if(event.isTrusted)dates.setPointerCapture(event.pointerId);
+    timer=setInterval(()=>{
+      const rect=panel.getBoundingClientRect(),left=panel.scrollLeft;
+      if(drag.x>rect.right-26)panel.scrollLeft+=12;
+      else if(drag.x<rect.left+domains.offsetWidth+26)panel.scrollLeft-=12;
+      if(panel.scrollLeft!==left)move(drag.x);
+    },32);
+  },options);
+  dates.addEventListener('pointermove',event=>{if(drag?.id===event.pointerId)move(event.clientX)},options);
+  dates.addEventListener('pointerup',event=>{
+    if(drag?.id===event.pointerId){move(event.clientX);stop()}
+  },options);
+  for(const type of ['pointercancel','lostpointercapture'])dates.addEventListener(type,stop,options);
+  window.addEventListener('blur',stop,options);
+  exportBar.querySelector('#all-days').onclick=()=>select(from,to);
+  select(selection.start,selection.end);
+  return ()=>{stop();controller.abort()};
+}
+exportBar.onsubmit=async event=>{
+  event.preventDefault();
+  const current=selection,{start,end}=current;
+  exportBar.inert=true;savePng.querySelector('span').textContent='저장 중…';
+  try{
+    await document.fonts.ready;
+    const blob=await imagePng(imageChart(start,end));
+    if(selection!==current)return;
+    download(blob,D.id+'_'+isoDate(start)+'_'+isoDate(end)+'.png');
+    setExportMode(false);
+  }catch(error){
+    console.error(error);
+    if(selection===current)message(exportBar,'이미지를 저장하지 못했습니다. Chrome 또는 Edge에서 다시 시도하세요.');
+  }finally{exportBar.inert=false;savePng.querySelector('span').textContent='PNG 저장'}
+};
 document.querySelector('h1').textContent=document.title=D.title;
 showFields();
 {

@@ -42,7 +42,7 @@ const chrome = [
 ].find(path => path && existsSync(path));
 
 // 독립된 브라우저 프로필에서 생성한 HTML의 공개 컨트롤을 누른다.
-function exercise() {
+async function exercise() {
   const query = selector => document.querySelector(selector);
   const click = selector => query(selector).click();
   const main = '[data-id="draft"] ';
@@ -149,6 +149,71 @@ function exercise() {
       check(!query(child + '.by'), '접기');
       click('nav button:last-child');
       check(query(child + '.by') && query(main + '.t'), '부 작업만 담당하는 사람의 필터');
+      scroll(0);
+      click(main + '[aria-expanded]');
+      check(!query(child + '.by') && !query(cover), '이미지 저장 전 접기와 필터');
+      const beforeExport = JSON.stringify(saved());
+      click('#export-image');
+      check(!query('dialog[open]') && query(child + '.by') && query(cover), '차트에서 모든 작업자와 부 작업 표시');
+      const timeline = query('.dates');
+      const pickRange = (a, b, edge = '') => {
+        const start = timeline.querySelector(edge || '[title="' + a + '"]');
+        const end = timeline.querySelector('[title="' + b + '"]');
+        const emit = (type, target) => {
+          const rect = target.getBoundingClientRect();
+          start.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, clientX: rect.left + rect.width / 2 }));
+        };
+        emit('pointerdown', start);
+        emit('pointermove', end);
+        emit('pointerup', end);
+        return [...timeline.querySelectorAll('.day:not(.outside)')].map(button => button.title);
+      };
+      check(pickRange('2027-01-01', '2026-12-31').join() === '2026-12-31,2027-01-01', '연도를 넘긴 역방향 드래그');
+      check(pickRange('2026-12-31', '2026-12-31').length === 1, '하루만 선택');
+      check(query('#image-export output small').textContent === '1일 · 일정 7개', '선택 범위의 일정 수');
+      check(pickRange(null, '2026-12-29', '.range-grip.start').length === 3, '시작점 조절');
+      check(pickRange(null, '2027-01-01', '.range-grip.end').length === 4, '종료점을 바로 다음 날로 조절');
+      pickRange('2026-12-31', '2026-12-31');
+      const oneDay = imageChart(num('2026-12-31'), num('2026-12-31')).body;
+      check(oneDay.querySelectorAll('.day').length === 1 && oneDay.querySelectorAll('.todo').length === 7,
+        '기간에 걸친 작업, 숨은 작업자, 접힌 부 작업 포함');
+      check(oneDay.querySelectorAll(main + '.by span').length === 3 && oneDay.querySelectorAll('.done').length === 1,
+        '전체 작업자와 완료 상태');
+      check(oneDay.querySelector(cover + '.when').textContent === '12/30~1/17' && !oneDay.querySelector('.wire'),
+        '원래 기간 표시, 범위 밖 연결 제외');
+      // 실제 다운로드 직전 파일을 받아 로컬 HTML에서도 PNG 인코딩이 되는지 확인한다.
+      const originalDownload = download;
+      // Chrome 가상 시간이 비동기 이미지 처리 도중 바로 종료 시점까지 뛰지 않게 한다.
+      const error = query('#image-export .dialog-error');
+      const pending = setInterval(() => {
+        if (!error.hidden) document.body.dataset.test = error.textContent;
+      }, 4);
+      try {
+        const [png, name] = await new Promise(resolve => {
+          download = (blob, filename) => resolve([blob, filename]);
+          click('#image-export .primary');
+        });
+        check(name === 'publishing_2026-12-31_2026-12-31.png' && png.type === 'image/png', '선택한 날짜와 PNG 파일명');
+        const bitmap = await createImageBitmap(png);
+        check(bitmap.width > 0 && bitmap.height > 0 && query('#image-export').hidden, 'PNG 디코딩 및 저장 완료');
+        bitmap.close();
+      } finally {
+        clearInterval(pending);
+        download = originalDownload;
+      }
+      click('#export-image');
+      scroll(max);
+      check(pickRange('2027-01-19', '2027-01-31').length === 13, '스크롤한 날짜에서 정방향 드래그');
+      click('#all-days');
+      check(timeline.querySelectorAll('.day:not(.outside)').length === 35, '전체 기간 복원');
+      const full = imageChart(num('2026-12-28'), num('2027-01-31'));
+      check(full.width > innerWidth && full.height > innerHeight && full.body.querySelectorAll('.todo').length === 10,
+        '스크롤 밖의 가로·세로 전체 출력');
+      check(full.body.querySelector('.wire[data-a="cover"][data-b="send"]'), '편집한 연결 반영');
+      click('#image-export .cancel');
+      check(panel.scrollLeft === 0 && !query('.range-grip'), '취소 후 스크롤 복원 및 선택 표시 제거');
+      check(!query(child + '.by') && !query(cover), '필터·접힘 유지');
+      check(JSON.stringify(saved()) === beforeExport, '저장 데이터 유지');
       click('nav button');
       click(child + '.by');
       click('#quick input[value="준호"]');
@@ -260,7 +325,7 @@ function exercise() {
   }
 }
 
-test('기간 표시와 조절, 분야 정렬, 선행 작업 연결, 공동 작업, 저장·복원', { skip: !chrome && 'CHROME_PATH 필요' }, () => {
+test('기간 표시와 조절, 분야 정렬, 선행 작업 연결, 공동 작업, 기간별 PNG, 저장·복원', { skip: !chrome && 'CHROME_PATH 필요' }, () => {
   const data = example();
   data.groups.push({ name: '빈 도메인', todos: [] });
   const cover = data.groups[1].todos.find(t => t.id === 'cover');
@@ -279,7 +344,7 @@ test('기간 표시와 조절, 분야 정렬, 선행 작업 연결, 공동 작�
   function run(hash = '') {
     const dom = execFileSync(chrome, [
       '--headless=new', '--disable-gpu', '--no-first-run', '--disable-background-networking',
-      '--user-data-dir=' + join(tmp, 'profile'), '--virtual-time-budget=1500', '--window-size=1280,720',
+      '--user-data-dir=' + join(tmp, 'profile'), '--virtual-time-budget=120000', '--window-size=1280,720',
       '--dump-dom', pathToFileURL(output).href + hash
     ], { encoding: 'utf8', timeout: 30000, stdio: 'pipe', maxBuffer: 8 << 20 });
     assert.equal(dom.match(/data-test="([^"]*)"/)?.[1], 'passed');
