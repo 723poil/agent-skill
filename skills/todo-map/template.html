@@ -21,7 +21,7 @@ header,.toolbar{flex:none;display:flex;align-items:center;justify-content:space-
 h1{font-size:30px;line-height:1.15;letter-spacing:-.045em;font-weight:800;margin:0;overflow-wrap:anywhere}
 button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 button:focus-visible,.panel:focus-visible{outline:2px solid var(--today);outline-offset:1px}
-.total,.total div,.legend,.legend button,nav{display:flex;align-items:center;flex-wrap:wrap}
+.total,.total div,nav{display:flex;align-items:center;flex-wrap:wrap}
 .total{gap:14px;color:var(--sub);font-size:13.5px}
 .total div{gap:4px;max-width:220px}
 .total i{width:16px;height:7px;border-radius:9px;background:var(--full);opacity:.28}
@@ -31,12 +31,6 @@ nav button{border-radius:99px;padding:6px 14px;color:var(--sub);font-size:13.5px
 nav button:hover{color:var(--ink)}
 nav button[aria-pressed=true]{background:var(--panel);color:var(--ink)}
 nav small{margin-left:5px;font-size:12px;font-weight:500;color:var(--sub)}
-.legend{gap:9px;font-size:12.5px;font-weight:650}
-.legend::before{content:"작업 분야";color:var(--sub);font-weight:500;margin-right:3px}
-.legend button{gap:7px;padding:6px 11px;background:var(--soft);border-radius:9px;overflow-wrap:anywhere}
-.legend button::before{content:"";width:10px;height:10px;border-radius:2px;background:var(--full)}
-.legend button:nth-child(3n+2)::before{border-radius:50%}
-.legend button:nth-child(3n)::before{transform:rotate(45deg)}
 /* 한 스크롤 영역을 공유해 헤더와 도메인 열이 카드와 함께 움직인다. */
 .panel{--rail:164px;--head:100px;min-height:210px;overflow:auto;isolation:isolate;background:var(--panel);border-radius:20px;box-shadow:0 8px 24px #171c2b0d;scroll-padding:var(--head) 0 0 var(--rail);overflow-anchor:none}
 .map{display:grid;grid-template-columns:var(--rail) var(--width,1fr);grid-template-rows:var(--head) auto;width:max-content;min-width:100%}
@@ -94,13 +88,19 @@ nav small{margin-left:5px;font-size:12px;font-weight:500;color:var(--sub)}
 .done .t,.done .note{color:var(--panel)}.done .when{color:color-mix(in srgb,var(--panel) 82%,var(--c))}
 .todo.measure{position:absolute;width:max-content;visibility:hidden}.measure .t,.measure .note,.measure .by{max-width:196px}
 .dim .stack:not(.on) .todo{opacity:.3}.dim .wire:not(.on){opacity:.12}.dim .port{opacity:0}
-.field-tools{display:flex;align-items:center;gap:10px;min-width:0}
-.legend{max-height:80px;overflow:auto;padding:2px}
+.field-tools,.legend,.legend button,#edit-fields{display:flex;align-items:center;min-width:0}
+.field-tools{gap:9px;line-height:16px;letter-spacing:-.32px;text-align:center}
+.legend{flex-wrap:wrap;gap:8px;max-height:80px;overflow:auto;padding:2px;font-size:13px;font-weight:600}
 .legend:empty{display:none}
-.legend button{flex-wrap:nowrap;min-width:0}
-.legend button::before{flex:none}
+.legend::before{content:"작업 분야";flex:none;width:54px;color:var(--sub);font-size:12px;font-weight:550}
+.legend button,#edit-fields{justify-content:center;letter-spacing:inherit;text-align:center}
+.legend button{gap:6px;padding:6px 11px;min-width:62px;min-height:28px;background:var(--soft);border-radius:9px}
+.legend button::before{content:"";flex:none;width:10px;height:10px;border-radius:3px;background:var(--full)}
+.legend button span{min-width:0;overflow-wrap:anywhere}
+/* 한글의 시각적 중심을 색상 표시의 중심과 맞춘다. */
+.legend::before,.legend button span,#edit-fields span{position:relative;top:1px}
 #edit-fields,dialog button,#quick button{flex:none;padding:8px 12px;border:1px solid var(--line);background:var(--panel);border-radius:9px;font-weight:600}
-#edit-fields{font-size:12px;padding:6px 10px}
+#edit-fields{min-width:73px;min-height:30px;font-size:12.5px;font-weight:650;padding:6px 10px}
 #edit-fields:hover,dialog button:hover{background:var(--tile)}
 dialog{padding:0;border:0;border-radius:20px;background:var(--panel);color:var(--ink);box-shadow:0 20px 60px #10163533;width:min(960px,92vw)}
 dialog::backdrop{background:#10163555}
@@ -307,7 +307,7 @@ dialog .danger{color:var(--sun)}
   <button type="button" id="edit-domains">도메인 관리</button>
   <button type="button" class="primary" id="new-task">＋ 일정 추가</button>
 </div></header>
-<div class="toolbar"><nav aria-label="작업자 선택"></nav><div class="field-tools"><div class="legend"></div><button id="edit-fields" type="button">분야 관리</button></div></div>
+<div class="toolbar"><nav aria-label="작업자 선택"></nav><div class="field-tools"><div class="legend"></div><button id="edit-fields" type="button"><span>분야 관리</span></button></div></div>
 <div class="panel" role="region" aria-label="Todo 일정표" tabindex="0">
   <div class="map">
     <div class="corner">업무 도메인
@@ -516,7 +516,8 @@ function showFields(){
   const legend=document.querySelector('.legend');
   legend.replaceChildren();
   FIELDS.forEach((name,i)=>{
-    const item=action(legend,name,name+' 분야 이름 수정',()=>manageFields(i));
+    const item=action(legend,'',name+' 분야 이름 수정',()=>manageFields(i));
+    el('',item,name,'span');
     paint(item,[name]);
   });
 }
@@ -1302,7 +1303,11 @@ function draw(){
     const wideDays=new Set(list.filter(t=>t.a===t.b&&t.width===264).map(t=>t.a));
     for(const t of list){
       const available=x(t.b+1)-x(t.a);
-      const w=Math.min(available-24,t.width+Math.min(48,(t.b-t.a)*16));
+      // 기간이 지정된 카드는 양끝의 날짜 칸까지 채운다. 하루 일정과 마감만 있는 카드는 작게 유지한다.
+      const spanDays=t.b-t.a;
+      const w=spanDays>0&&(t.start||t.drawFrom)
+        ?available-24
+        :Math.min(available-24,t.width+Math.min(48,spanDays*16));
       // 같은 날의 독립 카드는 주 작업과 왼쪽을 맞춰 들여쓴 부 작업과 구분한다.
       const l=t.a===t.b&&wideDays.has(t.a)?Math.round(x(t.a)+(available-264)/2):Math.round(x(t.a)+(available-w)/2);
       const e=el('stack');

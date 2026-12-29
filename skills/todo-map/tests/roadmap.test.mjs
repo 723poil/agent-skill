@@ -50,6 +50,13 @@ function exercise() {
     const rect = document.querySelectorAll('.day')[index].getBoundingClientRect();
     return rect.left + rect.width / 2;
   };
+  const checkSpan = (id, start, end) => {
+    const card = query('[data-id="' + id + '"]').getBoundingClientRect();
+    const first = query('.day[title="' + start + '"]').getBoundingClientRect();
+    const last = query('.day[title="' + end + '"]').getBoundingClientRect();
+    check(card.left >= first.left && card.left < first.left + first.width / 2, id + ' 시작일 위치');
+    check(card.right <= last.right && card.right > last.right - last.width / 2, id + ' 종료일 위치');
+  };
   const drag = (selector, index, cancel = false) => {
     const target = query(main + selector);
     const rect = target.getBoundingClientRect();
@@ -63,12 +70,27 @@ function exercise() {
     emit('pointerup', day(index));
   };
   try {
+    checkSpan('cover', '2026-12-30', '2027-01-17');
+    checkSpan('send', '2027-01-18', '2027-01-18');
+    const center = el => el.getBoundingClientRect().top + el.offsetHeight / 2;
+    const manage = query('#edit-fields');
+    const badges = [...document.querySelectorAll('.legend button')];
+    check(badges.length === 4 && badges.every(b => Math.abs(center(b) - center(manage)) < 1
+      && Math.abs(center(b.querySelector('span')) - center(manage.querySelector('span'))) < 1), '작업 분야 정렬');
+    const linked = () => query('.wire[data-a="cover"][data-b="send"]');
     const saved = () => JSON.parse(localStorage.getItem('todo-map-editor:publishing')).data;
     const parent = () => saved().groups[0].todos[1];
     if (location.hash === '#reload') {
+      check(linked(), '선행 작업 연결 복원');
       check(query('.total span').textContent.startsWith('9개'), '브라우저 복원');
       check(parent().subtasks.at(-1).title === '제목 다듬기', '부 작업 복원');
     } else {
+      check(!linked(), '지정하지 않은 선행 작업');
+      click('[data-id="send"] .more');
+      click('#quick [aria-label="선행 작업 연결"]');
+      click('#quick input[value="cover"]');
+      click('#quick .primary');
+      check(linked() && saved().groups[1].todos[1].after.includes('cover'), '선행 작업 연결 및 저장');
       check(query('.total span').textContent === '8개 중 2개 완료', '공동 작업 개수');
       check(query(main + '.rest').textContent === '+1', '작업자 축약');
       click(main + '[aria-expanded]');
@@ -86,6 +108,7 @@ function exercise() {
       check(parent().end === '2027-01-01', '마감일 이동');
       drag('[data-edge=start]', 2);
       check(parent().start === '2026-12-30', '시작일 이동');
+      checkSpan('draft', '2026-12-30', '2027-01-01');
       drag('[data-edge=end]', 5, true);
       check(parent().end === '2027-01-01', '드래그 취소');
       drag('[data-edge=end]', 8);
@@ -107,8 +130,13 @@ function exercise() {
   }
 }
 
-test('차트 편집, 기간 조절, 공동 작업, 저장·복원', { skip: !chrome && 'CHROME_PATH 필요' }, () => {
-  const html = build(example());
+test('기간 표시와 조절, 분야 정렬, 선행 작업 연결, 공동 작업, 저장·복원', { skip: !chrome && 'CHROME_PATH 필요' }, () => {
+  const data = example();
+  data.groups[1].todos.find(t => t.id === 'cover').end = '2027-01-17';
+  const send = data.groups[1].todos.find(t => t.id === 'send');
+  send.start = send.end = '2027-01-18';
+  send.after = [];
+  const html = build(data);
   writeFileSync(output, html.replace('</body>', () =>
     '<script>document.fonts.ready.then(() => setTimeout(' + exercise.toString() + ', 100))</script></body>'));
   function run(hash = '') {
