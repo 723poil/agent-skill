@@ -21,21 +21,24 @@ skill=todo-map
 1. `skills/스킬명/`에 `SKILL.md`, `README.md`, `CHANGELOG.md`를 둡니다.
 2. `SKILL.md`의 `name`을 폴더 이름과 맞추고 `description`에 언제 쓰는 스킬인지 적습니다.
 3. 사용법과 예제는 스킬의 `README.md`에 적고 [전체 스킬 목록](../README.md)에 한 행을 추가합니다.
+   스킬 이름은 `[스킬명](skills/스킬명/README.md)`, 버전은 `[v1.0.0](skills/스킬명/CHANGELOG.md)` 형식으로 연결합니다.
 
 ## 버전 기록
 
-스킬의 `CHANGELOG.md` 맨 위에 `## 1.2.3` 형식의 버전과 변경 내용을 적고 전체 스킬 목록의 버전도 갱신합니다. 버그 수정은 마지막 숫자, 호환되는 기능 추가는 가운데 숫자, 호환성이 깨지는 변경은 첫 숫자를 올립니다.
+스킬의 `CHANGELOG.md` 맨 위에 `## 1.2.3` 형식으로 새 버전과 변경 내용을 적습니다. 버그 수정은 마지막 숫자, 호환되는 기능 추가는 가운데 숫자, 호환성이 깨지는 변경은 첫 숫자를 올립니다.
 
 ```sh
 make validate skill="$skill"
-git add -- "skills/$skill" README.md
+git add -- "skills/$skill"
 git diff --cached
 git commit -m "fix($skill): 변경 내용 요약"
 make release skill="$skill"
 make versions skill="$skill"
 ```
 
-`make release`는 현재 커밋에 `스킬명/v1.2.3` 형식의 로컬 태그를 만듭니다. 해당 스킬에 커밋하지 않은 변경이 남아 있거나 버전이 이전보다 높지 않으면 중단합니다. 원격 저장소에는 별도로 푸시합니다.
+`make release`는 변경 이력에서 새 버전을 읽어 메인 README의 해당 스킬 행만 갱신합니다. README만 별도로 커밋한 뒤 그 커밋에 `스킬명/v1.2.3` 형식의 로컬 태그를 만듭니다. 표에 이미 새 버전이 적혀 있으면 현재 커밋에 태그만 만듭니다.
+
+해당 스킬이나 메인 README에 커밋하지 않은 변경이 있거나 버전이 이전보다 높지 않으면 중단합니다. 커밋과 태그는 원격 저장소에 별도로 푸시합니다.
 
 ## 이전 버전 복구
 

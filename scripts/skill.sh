@@ -28,6 +28,41 @@ validate() {
   fi
 }
 
+# 태그가 가리키는 커밋에도 새 버전이 보이도록 목록을 먼저 갱신한다.
+update_readme_version() (
+  local version=$1 tmp
+  [[ -f README.md && ! -L README.md ]] || fail "메인 README.md를 찾을 수 없습니다."
+  [[ -z "$(git status --porcelain -- README.md)" ]] || fail "메인 README.md의 변경을 먼저 커밋하세요."
+  tmp=$(mktemp)
+  trap 'rm -f "$tmp"' EXIT
+  awk -v skill="$name" -v version="$version" '
+    BEGIN {
+      FS = OFS = "|"
+      link = "[" skill "](skills/" skill "/README.md)"
+      loglink = "(skills/" skill "/CHANGELOG.md)"
+    }
+    function trim(s) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", s); return s }
+    /^[[:space:]]*\|/ {
+      if (trim($2) == link) {
+        rows++
+        for (i = 3; i <= NF; i++) {
+          cell = trim($i)
+          if (sub(/^\[v[0-9]+\.[0-9]+\.[0-9]+\]/, "", cell) && cell == loglink) {
+            sub(/\[v[0-9]+\.[0-9]+\.[0-9]+\]/, "[v" version "]", $i)
+            links++
+          }
+        }
+      }
+    }
+    { print }
+    END { if (rows != 1 || links != 1) exit 1 }
+  ' README.md > "$tmp" || fail "README.md에서 $name 행과 CHANGELOG.md 버전 링크를 각각 하나씩 확인하세요."
+  if cmp -s README.md "$tmp"; then return; fi
+  cat "$tmp" > README.md
+  git commit --only -m "docs($name): README 버전을 v${version}으로 갱신" -- README.md ||
+    fail "README.md 커밋에 실패해 태그를 만들지 않았습니다."
+)
+
 case "$command" in
   list)
     latest=$(git tag --merged HEAD --list "$name/v*" --sort=-version:refname | sed -n '1p')
@@ -70,6 +105,7 @@ case "$command" in
     notes=$(awk '/^## / {if (++n==2) exit; next} n==1 && (NF || started) {print; started=1}' "$log")
     [[ -n "$notes" ]] || fail "변경 내역을 적어 주세요."
     validate
+    update_readme_version "$version"
     git tag -a "$tag" -m "$notes" HEAD
     echo "$tag 기록 완료"
     ;;
