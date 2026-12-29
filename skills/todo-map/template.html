@@ -58,7 +58,7 @@ nav small{margin-left:5px;font-size:12px;font-weight:500;color:var(--sub)}
 .month span{position:sticky;left:calc(var(--rail) + 12px)}
 .zone{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
 .zone:last-child{border-bottom:none}
-.zone svg{width:36px;height:36px;flex:none;padding:7px;border-radius:11px;background:var(--tile)}
+.zone>svg{width:36px;height:36px;flex:none;padding:7px;border-radius:11px;background:var(--tile)}
 .zone h2{font-size:16px;letter-spacing:-.035em;margin:0;word-break:keep-all;overflow-wrap:anywhere}
 .zone small{display:flex;align-items:center;gap:5px;flex-wrap:wrap;color:var(--sub);font-size:11.5px;margin-top:4px}
 .zone em{font-style:normal;font-weight:600}
@@ -122,8 +122,7 @@ dialog .primary:hover{background:var(--today);filter:brightness(.95)}
 .zone{position:relative}
 .zone .quick-add{position:absolute;inset:6px 6px auto auto;border-radius:7px;font-size:16px;background:var(--tile);opacity:0}
 .zone:hover .quick-add,.zone .quick-add:focus-visible{opacity:1}
-.empty-add{position:sticky;left:calc(var(--rail) + 18px);z-index:1;color:var(--today);border-style:dashed}
-.empty-row{position:absolute;width:100%;display:flex;align-items:center}
+.empty-add{margin-top:6px;padding:4px 7px;gap:4px;min-height:28px;font-size:12px;border-radius:8px;color:var(--today);border-style:dashed;white-space:nowrap}
 .group-list label{display:flex;flex-direction:column;gap:6px;font-weight:650;min-width:0}
 .wide{grid-column:1/-1}
 dialog select,.group-list input,.group-new input,#quick input:not([type=checkbox]){
@@ -194,7 +193,6 @@ dialog .danger{color:var(--sun)}
 .day-add{position:absolute;z-index:2;background:var(--panel);border-radius:10px;border:1px dashed var(--today);transform:translate(-50%,-50%)}
 .day-add:hover{background:var(--today);color:var(--panel)}
 .plus-icon{width:14px;height:14px;display:block;flex:none;pointer-events:none}
-.zone .quick-add .plus-icon{width:14px;height:14px;background:none;padding:0}
 .day-add[data-busy]::before{content:"";position:absolute;height:1px;width:var(--line-width);background:var(--today);pointer-events:none;mask:linear-gradient(to right,black calc(50% - 14px),transparent calc(50% - 14px) calc(50% + 14px),black calc(50% + 14px))}
 .day-add[data-busy]::after{pointer-events:none;content:"같은 날짜에 추가";position:absolute;left:calc(50% + var(--line-width)/2 + 4px);white-space:nowrap;font-size:11px;font-weight:650;background:var(--panel);color:var(--today);padding:2px 4px;border-radius:6px}
 .day-add.flip::after{left:auto;right:calc(50% + var(--line-width)/2 + 4px)}
@@ -1197,7 +1195,12 @@ function heading(z,list){
   h.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+icon+'"/></svg>';
   const label=el('',h);
   el('',label,z.s.name,'h2');
-  const meta=el('',label,list.length?span(z.s.todos,z.a,z.b):'일정 없음','small');
+  // 날짜와 무관한 추가 버튼은 고정 열에만 두어 날짜별 버튼과 분리한다.
+  if(!list.length){
+    if(editing?.group!==z.s)plus(action(label,'일정 추가',z.s.name+'에 일정 추가',()=>addTask(z.s))).className='empty-add';
+    return h;
+  }
+  const meta=el('',label,span(z.s.todos,z.a,z.b),'small');
   const tasks=list.flatMap(members).filter(shown);
   el('',meta,tasks.filter(t=>t.done).length+'/'+tasks.length,'em');
   plus(action(h,'',z.s.name+' 일정 추가',()=>addTask(z.s))).className='quick-add';
@@ -1284,11 +1287,6 @@ function draw(){
     const list=z.s.todos.filter(visible);
     if(!list.length&&who&&editing?.group!==z.s)continue;
     const h=heading(z,list),rows=[];
-    if(!list.length&&editing?.group!==z.s){
-      const empty=el('empty-row');
-      empty.style.top=y+'px';empty.style.height='120px';
-      plus(action(empty,'일정 추가',z.s.name+'에 일정 추가',()=>addTask(z.s))).className='empty-add';
-    }
     const wideDays=new Set(list.filter(t=>t.a===t.b&&t.width===264).map(t=>t.a));
     for(const t of list){
       const available=x(t.b+1)-x(t.a);
@@ -1392,7 +1390,7 @@ function draw(){
   board.onmouseleave=hideAdd;
   board.onmousemove=event=>{
     if(editing||event.target.closest('.day-add'))return;
-    if(board.classList.contains('dragging')||event.target.closest('.empty-add')){hideAdd();return}
+    if(board.classList.contains('dragging')){hideAdd();return}
     const rect=board.getBoundingClientRect();
     const px=event.clientX-rect.left,py=event.clientY-rect.top;
     const slot=slots.find(s=>py>=s.top&&py<s.bottom);

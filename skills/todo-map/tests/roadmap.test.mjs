@@ -186,6 +186,25 @@ function exercise() {
         return add;
       };
       scroll(0);
+      const noOverlap = date => {
+        const add = hover(date, '.empty-add').getBoundingClientRect();
+        const empty = query('.empty-add').getBoundingClientRect();
+        check(empty.right <= add.left || empty.left >= add.right ||
+          empty.bottom <= add.top || empty.top >= add.bottom, '빈 도메인의 일정 추가 버튼 겹침');
+      };
+      noOverlap('2026-12-28');
+      const target = query('.day[title="2027-01-05"]').getBoundingClientRect();
+      scroll(target.left - query('.domains').getBoundingClientRect().right);
+      noOverlap('2027-01-05');
+      click('.day-add');
+      check(query('.inline-editor [name=domain]').value === '2' &&
+        query('.inline-editor [name=start]').value === '2027-01-05', '스크롤 후 빈 도메인 날짜 선택');
+      click('.inline-editor .cancel');
+      click('.empty-add');
+      check(query('.inline-editor [name=domain]').value === '2' &&
+        !query('.inline-editor [name=start]').value, '빈 도메인에서 날짜 없이 추가');
+      click('.inline-editor .cancel');
+      scroll(0);
       check(!hover('2027-01-03', main).hasAttribute('data-busy'), '빈 칸 추가');
       click('.day-add');
       check(query('.inline-editor [name=start]').value === '2027-01-03', '빈 날짜 자동 선택');
@@ -228,6 +247,7 @@ function exercise() {
 
 test('기간 표시와 조절, 분야 정렬, 선행 작업 연결, 공동 작업, 저장·복원', { skip: !chrome && 'CHROME_PATH 필요' }, () => {
   const data = example();
+  data.groups.push({ name: '빈 도메인', todos: [] });
   const cover = data.groups[1].todos.find(t => t.id === 'cover');
   cover.end = '2027-01-17';
   cover.subtasks = [
