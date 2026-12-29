@@ -23,9 +23,9 @@ test('기존 일정과 부 작업을 모두 지원하고 잘못된 연결은 거
   const map = example();
   const parent = map.groups[0].todos[1], child = parent.subtasks[0];
   build(map);
-  parent.subtasks[0] = { ...child, end: parent.end };
+  parent.subtasks[0] = { ...child, start: parent.start, end: parent.end };
   build(map);
-  for (const patch of [{ id: parent.id }, { start: parent.start }, { end: '2026-12-30' }, { end: '2027-01-01' }, { end: '2026-12-32' }, { by: [] }, { field: ['없는 분야'] }]) {
+  for (const patch of [{ id: parent.id }, { start: '2026-12-30' }, { start: '2027-01-01' }, { start: 'invalid' }, { end: '2026-12-30' }, { end: '2027-01-01' }, { end: '2026-12-32' }, { by: [] }, { field: ['없는 분야'] }]) {
     parent.subtasks[0] = { ...child, ...patch };
     assert.throws(() => build(map), /부 작업/);
   }
@@ -59,8 +59,8 @@ function exercise() {
     check(card.left >= first.left && card.left < first.left + first.width / 2, id + ' 시작일 위치');
     check(card.right <= last.right && card.right > last.right - last.width / 2, id + ' 종료일 위치');
   };
-  const drag = (selector, index, cancel = false) => {
-    const target = query(main + selector);
+  const drag = (selector, index, cancel = false, prefix = main) => {
+    const target = query(prefix + selector);
     const rect = target.getBoundingClientRect();
     const emit = (name, x) => target.dispatchEvent(new PointerEvent(name, {
       bubbles: true, pointerId: 1, clientX: x, clientY: rect.top + 8
@@ -84,7 +84,7 @@ function exercise() {
     const saved = () => JSON.parse(localStorage.getItem('todo-map-editor:publishing')).data;
     const parent = () => saved().groups[0].todos[1];
     if (location.hash === '#reload') {
-      check(query(child + '.when').textContent === '12/31까지', '부 작업 마감일 복원');
+      check(query(child + '.when').textContent === '12/31~1/1', '부 작업 기간 복원');
       check(linked(), '선행 작업 연결 복원');
       checkSpan('send', '2027-01-18', '2027-01-31');
       check(query('.total span').textContent.startsWith('11개'), '브라우저 복원');
@@ -121,9 +121,11 @@ function exercise() {
       check(inView('[data-id="confirm"] .t') && inView('[data-id="review"] .t'), '화면 밖 부 작업으로 이동');
       scroll(0);
       click('[data-id="send"] .more');
-      click('#quick [aria-label="선행 작업 연결"]');
+      check(!query('dialog[open]') && inView('.inline-editor'), '차트 상세 수정');
+      click('.inline-editor .deps');
       click('#quick input[value="cover"]');
       click('#quick .primary');
+      click('.inline-editor .primary');
       check(linked() && saved().groups[1].todos[1].after.includes('cover'), '선행 작업 연결 및 저장');
       checkSpan('send', '2027-01-18', '2027-01-31');
       check(query('.total span').textContent === '10개 중 2개 완료', '공동 작업 개수');
@@ -145,31 +147,82 @@ function exercise() {
       check(parent().start === '2026-12-30', '시작일 이동');
       checkSpan('draft', '2026-12-30', '2027-01-01');
       click(child + '.more');
-      click('#quick [aria-label="부 작업 마감일"]');
-      const due = query('#quick input[name=end]');
+      const due = query('.inline-editor input[name=end]');
       check(due.min === '2026-12-30' && due.max === '2027-01-01', '부 작업 마감일 범위');
       due.value = '2026-12-31';
-      click('#quick .primary');
+      click('.inline-editor .primary');
       check(parent().subtasks[1].end === '2026-12-31' && parent().end === '2027-01-01', '별도 부 작업 마감일');
       checkSpan('illustrations', '2026-12-30', '2026-12-31');
+      drag('[data-edge=start]', 3, false, child);
+      checkSpan('illustrations', '2026-12-31', '2026-12-31');
+      drag('[data-edge=end]', 4, false, child);
+      checkSpan('illustrations', '2026-12-31', '2027-01-01');
+      drag('[data-edge=start]', 0, false, child);
+      check(parent().subtasks[1].start === '2026-12-31', '부 작업 시작 범위 보호');
       drag('[data-edge=end]', 5, true);
       check(parent().end === '2027-01-01', '드래그 취소');
       drag('[data-edge=end]', 8);
       check(parent().end === '2027-01-01', '후속 작업 마감 보호');
       click(main + '.child-controls button:last-child');
-      const input = query('.draft input');
+      const input = query('.inline-editor input[name=title]');
       input.value = '제목 다듬기';
       input.dispatchEvent(new Event('input'));
-      click('.draft .by');
+      click('.inline-editor .people');
       click('#quick input[value="서연"]');
       click('#quick .primary');
-      click('.draft .submit');
+      click('.inline-editor .primary');
       check(parent().subtasks.at(-1).by.join() === '민지,준호', '새 부 작업 작업자');
+      const hover = (date, selector) => {
+        const card = query(selector).getBoundingClientRect();
+        const target = query('.day[title="' + date + '"]').getBoundingClientRect();
+        query('.board').dispatchEvent(new MouseEvent('mousemove', {
+          clientX: target.left + target.width / 2, clientY: card.top + card.height / 2
+        }));
+        const add = query('.day-add');
+        const icon = add.querySelector('svg').getBoundingClientRect(), rect = add.getBoundingClientRect();
+        check(!add.hidden && rect.width === 28 && rect.height === 28, '날짜 추가 표시');
+        check(Math.abs(icon.left + icon.right - rect.left - rect.right) < 1 &&
+          Math.abs(icon.top + icon.bottom - rect.top - rect.bottom) < 1, '추가 아이콘 중앙 정렬');
+        return add;
+      };
+      scroll(0);
+      check(!hover('2027-01-03', main).hasAttribute('data-busy'), '빈 칸 추가');
+      click('.day-add');
+      check(query('.inline-editor [name=start]').value === '2027-01-03', '빈 날짜 자동 선택');
+      click('.inline-editor .cancel');
+      const busy = hover('2026-12-31', main);
+      check(busy.hasAttribute('data-busy'), '기존 일정 사이에 추가');
+      check(busy.getBoundingClientRect().top >= query('.stack:has(' + main.trim() + ')').getBoundingClientRect().bottom, '카드 묶음 아래에 삽입');
+      click('.day-add');
+      const form = query('.inline-editor');
+      check(form.elements.start.value === '2026-12-31' && form.elements.end.value === '2026-12-31' && form.elements.domain.value === '0', '같은 날짜와 도메인 유지');
+      const rect = form.getBoundingClientRect();
+      for (const el of document.querySelectorAll('.todo')) {
+        const box = el.getBoundingClientRect();
+        check(box.bottom <= rect.top || box.top >= rect.bottom, '입력 행과 카드 겹침');
+      }
+      form.elements.namedItem('title').value = '사진 선정';
+      form.elements.note.value = '메모';
+      click('.inline-editor .people');
+      click('#quick input[value="준호"]');
+      click('#quick input[value="민지"]');
+      click('#quick .primary');
+      click('.inline-editor .primary');
+      const added = saved().groups[0].todos.find(t => t.title === '사진 선정');
+      check(added?.by.length === 2 && added.note === '메모' && added.start === added.end, '같은 날짜에 독립 일정 저장');
+      check(parent().subtasks.length === 3, '부 작업과 구분');
+      click('[data-id="' + added.id + '"] .t');
+      click('.inline-editor .details .danger');
+      click('.inline-editor .confirm .danger');
+      check(!saved().groups[0].todos.some(t => t.id === added.id), '차트에서 삭제');
+      click('#new-task');
+      check(query('.board .inline-editor') && !query('dialog[open]'), '상단에서 일정 추가');
+      click('.inline-editor .cancel');
       document.body.dataset.saved = encodeURIComponent(JSON.stringify(saved()));
     }
     document.body.dataset.test = 'passed';
   } catch (error) {
-    document.body.dataset.test = error.message;
+    document.body.dataset.test = error.message + ' ' + error.stack;
   }
 }
 

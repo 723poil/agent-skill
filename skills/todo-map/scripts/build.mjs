@@ -90,8 +90,10 @@ function validate(m) {
       else for (const child of t.subtasks ?? []) {
         const label = `${at}의 부 작업 "${child?.id ?? ''}"`;
         if (!checkTask(child, label)) continue;
-        unknown(child, [...shared, 'end'], label);
-        if (child.end !== undefined && !date(child.end)) e.push(`${label}: end는 YYYY-MM-DD 날짜여야 한다`);
+        unknown(child, [...shared, 'start', 'end'], label);
+        for (const key of ['start', 'end']) {
+          if (child[key] !== undefined && !date(child[key])) e.push(`${label}: ${key}는 YYYY-MM-DD 날짜여야 한다`);
+        }
       }
       if (!date(t.end)) e.push(`${at}: end는 YYYY-MM-DD 날짜여야 한다`);
       for (const k of ['start', 'drawFrom']) if (t[k] !== undefined && (!date(t[k]) || t[k] > t.end)) e.push(`${at}: ${k}는 end보다 늦지 않은 날짜여야 한다`);
@@ -114,8 +116,9 @@ function validate(m) {
       if (next>start) start=next;
     }
     for (const child of t.subtasks ?? []) {
-      if (child.end !== undefined && (child.end<start || child.end>t.end))
-        e.push(`Todo "${t.id}"의 부 작업 "${child.id}": 마감일은 주 작업 기간 안에 있어야 한다`);
+      const first = child.start ?? start, last = child.end ?? t.end;
+      if (first < start || last > t.end || first > last)
+        e.push(`Todo "${t.id}"의 부 작업 "${child.id}": 주 작업 기간 안에서 시작일과 마감일의 순서를 확인하세요`);
     }
   }
   // 순환 연결 검사

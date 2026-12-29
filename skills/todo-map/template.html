@@ -124,30 +124,12 @@ dialog .primary:hover{background:var(--today);filter:brightness(.95)}
 .zone:hover .quick-add,.zone .quick-add:focus-visible{opacity:1}
 .empty-add{position:sticky;left:calc(var(--rail) + 18px);z-index:1;color:var(--today);border-style:dashed}
 .empty-row{position:absolute;width:100%;display:flex;align-items:center}
-#todo-editor{width:660px}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px 16px}
-.form-grid>label,.group-list label{display:flex;flex-direction:column;gap:6px;font-weight:650;min-width:0}
+.group-list label{display:flex;flex-direction:column;gap:6px;font-weight:650;min-width:0}
 .wide{grid-column:1/-1}
-.form-grid input:not([type=checkbox]),dialog select,.group-list input,.group-new input,#quick input:not([type=checkbox]){
+dialog select,.group-list input,.group-new input,#quick input:not([type=checkbox]){
   height:38px;width:100%;min-width:0;font:inherit;font-weight:450;background:var(--panel);color:var(--ink);padding:0 10px;border:1px solid color-mix(in srgb,var(--ink) 18%,var(--panel));border-radius:9px}
 dialog :is(input,select):focus-visible{outline:2px solid var(--today);outline-offset:1px}
-dialog input[type=checkbox]{accent-color:var(--today);margin:0;width:15px;height:15px;cursor:pointer}
-dialog fieldset{margin:0;padding:0;border:none;min-width:0}
-dialog legend{margin-bottom:7px;padding:0;font-weight:650}
-dialog legend small{color:var(--sub);font-weight:500;margin-left:5px}
-.choice-list{display:flex;flex-wrap:wrap;gap:7px;max-height:112px;overflow:auto}
-.choice-list label{display:flex;align-items:center;gap:7px;cursor:pointer;overflow-wrap:anywhere}
-.choice-list label{background:var(--tile);padding:8px 10px;border-radius:8px}
-.choice-list label:has(:checked){background:var(--soft,var(--tile))}
-#dependencies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:3px 3px 3px 0}
-#dependencies label{background:none;padding:5px 4px}
-#dependencies label:hover{background:var(--tile)}
-#dependencies small{color:var(--sub)}
-#todo-editor form{max-height:94vh}
-#todo-editor .form-grid{gap:16px;overflow:auto;padding:3px;scroll-padding:6px}
-#todo-editor .form-grid>label{gap:4px}
-#todo-editor .dialog-error{flex:none}
-#todo-editor footer,#domains-editor footer{border-top:1px solid var(--line);padding-top:15px}
+#domains-editor footer{border-top:1px solid var(--line);padding-top:15px}
 dialog .danger{color:var(--sun)}
 .dialog-error{color:var(--sun)}
 .spacer{flex:1}
@@ -159,9 +141,6 @@ dialog .danger{color:var(--sun)}
 .transfer{padding:9px 0 6px;flex-wrap:wrap}
 .transfer p{width:100%}
 .transfer select{flex:1}
-#delete-confirm{width:434px}
-#delete-confirm p{overflow-wrap:anywhere;line-height:1.7}
-#delete-confirm button.danger{background:#BE3143;color:white}
 #notice{position:fixed;z-index:10;bottom:28px;left:50%;transform:translateX(-50%);padding:12px 18px;border-radius:12px;background:var(--ink);color:var(--panel);box-shadow:0 6px 24px #10163522}
 #notice:empty{display:none}
 @media(prefers-color-scheme:dark){dialog{color-scheme:dark}}
@@ -181,30 +160,46 @@ dialog .danger{color:var(--sun)}
 .group-row .danger{color:var(--sub)}
 .group-row .danger:hover{color:var(--sun)}
 .group-row .field-dot{width:12px;height:12px;flex:none;border-radius:5px}
-.domain-picker,.domain-picker label,.date-row label,details label{display:flex;flex-direction:column;gap:6px;font-weight:600}
-.date-row{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:8px 16px}
-.date-row label:first-child{grid-column:1;grid-row:1}
-.date-row label:last-child{grid-column:2;grid-row:1;display:block}
-.date-row label:last-child input{display:block;margin-top:6px}
-.date-row small,summary small{color:var(--sub);font-weight:500}
-.shortcuts{display:flex;gap:6px;grid-column:1/-1}
-.shortcuts button,#todo-fields button{font-size:12px;color:var(--today);padding:5px 10px;border:1px solid var(--line);background:transparent}
-#todo-fields label{border:1px solid var(--line);background:transparent;padding:8px 12px;font-weight:600;border-radius:10px}
-#todo-fields label:has(:checked){background:var(--soft);border-color:var(--c)}
-#todo-fields label input{appearance:none;border:0;width:11px;height:11px;background:var(--c);border-radius:4px}
-#todo-fields label input:checked{width:12px;height:12px;border-radius:4px;box-shadow:0 0 0 2px var(--c),inset 0 0 0 2px var(--panel)}
-#quick-field{margin-top:8px}
-#extra{border-top:1px solid var(--line);padding-top:13px}
-#extra summary{cursor:pointer;font-weight:650;line-height:24px}
-#extra>label,#extra>fieldset{margin-top:12px}
-#extra summary small{margin-left:6px;color:var(--today)}
-#find-task{margin-bottom:6px}
-#dependencies{max-height:134px}
-#todo-editor .form-grid>label:first-child input{height:44px;font-size:16px;font-weight:600}
 .actions .primary{padding-inline:17px}
 .legend button:hover{outline:1px solid var(--c);outline-offset:-1px}
-.day-add{position:absolute;display:grid;place-items:center;z-index:1;opacity:0;width:28px;height:28px;color:var(--today);font-weight:600;font-size:18px;background:var(--panel);border-radius:10px;border:1px dashed var(--today);transform:translate(-50%,-50%)}
-.day-add:hover,.day-add.show{opacity:1}
+/* 편집 행은 날짜 열과 별개로 화면 안에 고정하고 높이만큼 다음 카드를 밀어낸다. */
+.inline-editor{position:absolute;z-index:3;display:grid;gap:10px;border:1px solid color-mix(in srgb,var(--today) 55%,var(--panel));border-radius:14px;background:color-mix(in srgb,var(--today) 3%,var(--panel));padding:12px 13px;font-size:12px;font-weight:600}
+.edit-line,.edit-dates,.edit-line label,.edit-line .links,.confirm{display:flex;align-items:center;gap:8px;min-width:0}
+.edit-line{flex-wrap:wrap}
+.inline-editor :where(input:not([type=checkbox]),select,button){height:30px;min-width:0;border:1px solid var(--line);background:var(--panel);border-radius:8px;font:inherit;color:var(--ink);padding:0 9px}
+.inline-editor :is(input,select):focus{outline:1.5px solid var(--today);outline-offset:0}
+.inline-editor input[type=checkbox]{accent-color:var(--today);margin:0;width:15px;height:15px}
+.inline-editor input[name=title]{font-size:14px;font-weight:650;flex:1 0 158px;height:34px}
+.inline-editor select,.inline-editor input[name=newDomain]{width:105px}
+.inline-editor input.inherited{color:var(--sub)}
+.inline-editor input[type=date]{width:125px;font-size:11.5px;padding:0 5px}
+.inline-editor button:hover{border-color:var(--today)}
+.inline-editor .choose{text-overflow:ellipsis;overflow:hidden;white-space:nowrap;position:relative;text-align:left;padding-right:23px}
+.choose::after{content:'';position:absolute;right:10px;top:10px;width:5px;height:5px;border:solid var(--sub);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.inline-editor .field{width:80px;background:var(--soft);border-color:transparent;color:color-mix(in srgb,var(--c) 60%,var(--ink))}
+.inline-editor .people{width:135px}
+.inline-editor .cancel{margin-left:auto;width:60px}
+.inline-editor .primary{background:var(--today);color:var(--panel);width:74px}
+.inline-editor .details{border-top:1px solid var(--line);padding-top:10px;color:var(--sub);gap:14px;white-space:nowrap}
+.inline-editor .details label:first-child{flex:1 0 160px;max-width:405px}
+.inline-editor input[name=note]{flex:1}
+.inline-editor .deps{width:166px}
+.inline-editor .danger,.inline-editor .add-child,.inline-editor .inherit{background:transparent;color:var(--today);border-color:transparent}
+.inline-editor .danger{color:var(--sun);margin-left:auto}
+.inline-editor .confirm{justify-content:flex-end;overflow-wrap:anywhere}
+.inline-editor .confirm .danger{margin-left:0;background:var(--sun);color:var(--panel);flex:none}
+.inline-editor .dialog-error{overflow-wrap:anywhere}
+@media(prefers-color-scheme:dark){.inline-editor{color-scheme:dark}}
+.day-add,.zone .quick-add{display:grid;place-items:center;width:28px;height:28px;padding:0;color:var(--today)}
+.day-add{position:absolute;z-index:2;background:var(--panel);border-radius:10px;border:1px dashed var(--today);transform:translate(-50%,-50%)}
+.day-add:hover{background:var(--today);color:var(--panel)}
+.plus-icon{width:14px;height:14px;display:block;flex:none;pointer-events:none}
+.zone .quick-add .plus-icon{width:14px;height:14px;background:none;padding:0}
+.day-add[data-busy]::before{content:"";position:absolute;height:1px;width:var(--line-width);background:var(--today);pointer-events:none;mask:linear-gradient(to right,black calc(50% - 14px),transparent calc(50% - 14px) calc(50% + 14px),black calc(50% + 14px))}
+.day-add[data-busy]::after{pointer-events:none;content:"같은 날짜에 추가";position:absolute;left:calc(50% + var(--line-width)/2 + 4px);white-space:nowrap;font-size:11px;font-weight:650;background:var(--panel);color:var(--today);padding:2px 4px;border-radius:6px}
+.day-add.flip::after{left:auto;right:calc(50% + var(--line-width)/2 + 4px)}
+.day-highlight{position:absolute;pointer-events:none;background:color-mix(in srgb,var(--today) 7%,transparent)}
+.todo.editing{outline:1.5px solid var(--today);outline-offset:-1px}
 #notice button{margin-left:16px;font-weight:700;text-decoration:underline}
 #edit-domains{border:0;background:none;color:var(--sub);font-weight:600}
 #edit-domains:hover{color:var(--ink);background:var(--tile)}
@@ -227,18 +222,7 @@ dialog .danger{color:var(--sun)}
 #quick .primary{padding-inline:15px}
 #quick input:not([type=checkbox]){margin-top:4px;font-size:13px;height:34px}
 #quick p{margin:0;font-size:12px;overflow-wrap:anywhere}
-#quick.tools{width:max-content;padding:4px;border-radius:11px}
-#quick.tools form,#quick.tools form>div{display:flex;gap:2px}
-#quick.tools .child-add{color:var(--today)}
-#quick .danger{color:var(--sun)}
-#quick .menu{display:grid;gap:4px}
-#quick .menu button{text-align:left;overflow-wrap:anywhere}
-#quick .menu button[aria-current]{color:var(--today);background:var(--tile)}
 @media(prefers-color-scheme:dark){#quick{color-scheme:dark}}
-#task-owners{grid-column:1/-1;margin-top:-8px}
-#task-owners:empty{display:none}
-#task-owners label{font-size:12px;padding:5px 9px;color:var(--sub)}
-#task-owners label:has(:checked){color:var(--today);background:color-mix(in srgb,var(--today) 10%,var(--panel))}
 .stack{position:absolute}
 .stack:is(:hover,:focus-within){z-index:1}
 .todo:is(:hover,.selected){outline:1.5px solid var(--today);outline-offset:-1px}
@@ -257,7 +241,7 @@ dialog .danger{color:var(--sun)}
 .note{display:block;text-align:left;padding:0;max-width:100%}
 .note:hover{text-decoration:underline}
 .child-controls{display:flex;align-items:center;justify-content:space-between;margin:6px 11px 0;padding:3px 0 5px;border-top:1px solid color-mix(in srgb,var(--c) 22%,transparent);font-weight:650;font-size:12px;color:color-mix(in srgb,var(--c) 42%,var(--ink))}
-.child-controls button{padding:4px 1px}
+.child-controls button{padding:4px 1px;display:flex;align-items:center;gap:4px}
 .child-controls button:hover{text-decoration:underline}
 .done .child-controls{color:var(--panel);border-color:color-mix(in srgb,var(--panel) 35%,transparent)}
 .todo:has(.child-controls) .in{padding-bottom:0}
@@ -270,8 +254,8 @@ dialog .danger{color:var(--sun)}
 .subtask.done .t{color:var(--sub);text-decoration:line-through}
 .subtask.done .check{background:var(--d)}
 .subtask.done .check svg{stroke:var(--panel)}
-.subtask::before,.subtask:not(:last-child)::after{content:"";position:absolute;pointer-events:none;left:-17px;top:-10px;bottom:50%;width:16px;border-left:1.5px solid var(--line-branch)}
-.subtask{position:relative;--line-branch:color-mix(in srgb,var(--wire) 62%,var(--panel))}
+.subtask::before,.subtask:not(:last-child)::after{content:"";position:absolute;pointer-events:none;left:calc(-17px - var(--indent,0px));top:-10px;bottom:50%;width:calc(16px + var(--indent,0px));border-left:1.5px solid var(--line-branch)}
+.subtask{position:relative;cursor:grab;--line-branch:color-mix(in srgb,var(--wire) 62%,var(--panel))}
 .subtask::before{border-bottom:1.5px solid var(--line-branch);border-bottom-left-radius:7px}
 .subtask:not(:last-child)::before{border-radius:0}
 .subtask:not(:last-child)::after{top:50%;bottom:-1px}
@@ -283,19 +267,9 @@ dialog .danger{color:var(--sun)}
 .cut .by,.cut .by span,.cut .child-controls button{min-width:0}
 .cut .by span{display:block}
 .cut .child-controls button:first-child{flex:none}
-.cut .rename{left:calc(var(--cut-left) + 7px);right:calc(var(--cut-right) + 7px)}
 .child-controls [data-away]{color:var(--today)}
 .done .child-controls [data-away]{color:inherit}
 .context>.in{opacity:.63}
-.subtask.draft{background:var(--panel);outline:1.5px solid var(--today);padding:6px;cursor:auto}
-.draft input{flex:1;min-width:72px;font:inherit;border:0;color:inherit;background:none;outline:none}
-.draft .by{flex:none;max-width:86px;gap:2px}
-.draft .by span{padding:1px 4px;background:var(--tile)}
-.draft .submit{background:var(--today);color:var(--panel);padding:3px 6px;border-radius:7px}
-.draft .cancel{padding:0;color:var(--sub)}
-.rename{position:absolute;top:5px;left:7px;right:7px;display:flex;background:var(--panel);border-radius:8px;outline:2px solid var(--today);overflow:hidden;z-index:2}
-.rename input{font:inherit;font-size:14px;font-weight:650;min-width:0;flex:1;color:var(--ink);padding:5px;outline:none;border:0;background:none}
-.rename button{color:var(--panel);background:var(--today);width:28px}
 .handle{position:absolute;top:50%;transform:translateY(-50%);width:13px;height:25px;padding:0;border:1.5px solid var(--today);border-radius:7px;background:var(--panel);color:var(--today);opacity:0;cursor:ew-resize}
 .handle::after{content:"";height:11px;width:2px;background:currentColor;display:block;margin:auto}
 .handle[data-edge=start]{left:-6px}
@@ -303,6 +277,7 @@ dialog .danger{color:var(--sun)}
 .todo:is(:hover,:focus-within,.selected) .handle{opacity:1}
 .handle:hover{color:var(--panel);background:var(--today)}
 .board.dragging .todo{pointer-events:none}
+.day.target:not(.sat,.sun,.nowday) :is(b,span){color:var(--today)}
 .day.target{box-shadow:inset 0 -3px var(--today);background:color-mix(in srgb,var(--today) 12%,var(--panel))}
 .drag-preview{position:fixed;pointer-events:none;z-index:12;padding:8px 12px;background:var(--ink);color:var(--panel);border-radius:10px;font-weight:650}
 .drag-range{position:absolute;border:2px solid var(--today);border-radius:15px;background:color-mix(in srgb,var(--today) 14%,transparent);pointer-events:none;z-index:4}
@@ -317,7 +292,7 @@ dialog .danger{color:var(--sun)}
 <header><h1></h1><div class="actions"><div class="total"><span></span><div></div></div>
   <button type="button" id="export-map" title="현재 일정표를 JSON 파일로 저장">파일로 저장</button>
   <button type="button" id="edit-domains">도메인 관리</button>
-  <button type="button" class="primary" id="new-task">＋ 일정 추가</button>
+  <button type="button" class="primary" id="new-task">일정 추가</button>
 </div></header>
 <div class="toolbar"><nav aria-label="작업자 선택"></nav><div class="field-tools"><div class="legend"></div><button id="edit-fields" type="button"><span>분야 관리</span></button></div></div>
 <div class="panel" role="region" aria-label="Todo 일정표" tabindex="0">
@@ -336,58 +311,36 @@ dialog .danger{color:var(--sun)}
 </div>
 </main>
 <div id="quick" popover role="dialog"><form></form></div>
-<dialog id="todo-editor" aria-labelledby="todo-heading">
-  <form id="todo-form">
-    <h2 id="todo-heading">일정 추가</h2>
-    <div class="form-grid">
-      <label class="wide">할 일<input name="title" required placeholder="어떤 일을 해야 하나요?" autocomplete="off"></label>
-      <div class="domain-picker">
-        <label>업무 도메인<select name="domain" required></select></label>
-        <input name="newDomain" placeholder="새 도메인 이름" aria-label="새 도메인 이름" hidden>
+<template id="task-row">
+  <form class="inline-editor" autocomplete="off">
+    <div class="edit-line">
+      <input name="title" required placeholder="할 일 입력" aria-label="할 일">
+      <select name="domain" aria-label="업무 도메인"></select>
+      <input name="newDomain" placeholder="새 도메인 이름" aria-label="새 도메인 이름" hidden>
+      <button type="button" class="choose field" aria-label="작업 분야"></button>
+      <button type="button" class="choose people" aria-label="작업자"></button>
+      <div class="edit-dates">
+        <input type="date" name="start" max="9999-12-31" aria-label="시작일" title="시작일">
+        <span>–</span>
+        <input type="date" name="end" max="9999-12-31" aria-label="마감일" title="마감일">
       </div>
-      <label>작업자<input name="owners" placeholder="새 이름은 쉼표로 구분" autocomplete="off"></label>
-      <div class="choice-list" id="task-owners" aria-label="작업자 선택"></div>
-      <div class="date-row wide">
-        <label>마감일<input name="end" type="date" required></label>
-        <div class="shortcuts">
-          <button type="button" data-offset="0">오늘</button>
-          <button type="button" data-offset="1">내일</button>
-          <button type="button" data-offset="7">일주일 뒤</button>
-        </div>
-        <label>시작일 <small>선택</small><input name="start" type="date"></label>
-      </div>
-      <fieldset class="wide"><legend>작업 분야<small>여러 개 선택 가능</small></legend>
-        <div class="choice-list" id="todo-fields"></div>
-        <div id="quick-field" class="group-new" hidden>
-          <input placeholder="새 분야 이름" name="newField" aria-label="일정에 새 분야 추가" autocomplete="off">
-          <button type="button" id="use-field">추가</button>
-          <button type="button" id="dismiss-field">취소</button>
-        </div>
-      </fieldset>
-      <details class="wide" id="extra">
-        <summary>메모와 선행 작업 <small></small></summary>
-        <label>메모<input name="note" placeholder="조건이나 참고할 내용을 적어 주세요"></label>
-        <fieldset><legend>선행 작업<small>먼저 끝나야 하는 일정</small></legend>
-          <input type="search" id="find-task" aria-label="선행 작업 검색" placeholder="도메인 또는 할 일 검색">
-          <div class="choice-list" id="dependencies"></div>
-        </fieldset>
-      </details>
-    </div>
-    <p role="alert" class="dialog-error" hidden></p>
-    <footer>
-      <span class="spacer"></span>
-      <button type="button" data-close>취소</button>
+      <button class="cancel" type="button">취소</button>
       <button class="primary" type="submit">저장</button>
-    </footer>
+    </div>
+    <div class="edit-line details">
+      <label>메모<input name="note" placeholder="메모 입력"></label>
+      <div class="links">선행 작업<button type="button" class="choose deps" aria-label="선행 작업 연결"></button></div>
+      <button class="inherit" type="button">주 작업 기간 따르기</button>
+      <label><input type="checkbox" name="done">완료</label>
+      <button type="button" class="add-child">부 작업 추가</button>
+      <button type="button" class="danger">일정 삭제</button>
+    </div>
+    <div class="confirm" hidden>
+      <span></span><button type="button">취소</button><button class="danger" type="button">삭제 확인</button>
+    </div>
+    <div role="alert" class="dialog-error" hidden></div>
   </form>
-</dialog>
-<dialog id="delete-confirm" aria-labelledby="delete-heading">
-  <form method="dialog">
-    <h2 id="delete-heading">일정을 삭제할까요?</h2>
-    <p></p>
-    <footer><span class="spacer"></span><button value="cancel" autofocus>취소</button><button class="danger" value="delete">삭제</button></footer>
-  </form>
-</dialog>
+</template>
 <dialog id="domains-editor" aria-labelledby="domains-heading">
   <form id="domains-form">
     <h2 id="domains-heading">업무 도메인 관리</h2>
@@ -432,12 +385,12 @@ function loadData(){
   return original;
 }
 const D=loadData();
-// 부 작업은 주 작업의 시작일을 따르고 별도 마감일을 지정할 수 있다.
+// 부 작업의 비워 둔 날짜는 주 작업을 따른다.
 const all=[],roots=[],byId=new Map(),parentOf=new Map(),folded=new Set();
 const members=t=>[t,...(t.subtasks??[])];
 const everyone=()=>[...new Set(all.flatMap(t=>t.by))];
 const checked=parent=>Array.from(parent.querySelectorAll('input:checked'),box=>box.value);
-let childDraft=null,draftParent=null;
+let editing=null;
 let from,to,days;
 function firstDay(t,changed){
   const start=t.drawFrom??t.start;
@@ -455,7 +408,6 @@ function calculate(){
       if(t!==root)parentOf.set(t,root);
     }
   }
-  if(draftParent&&!byId.has(draftParent)){childDraft=null;draftParent=null}
   for(const t of roots){
     t.b=num(t.end);
     t.a=firstDay(t);
@@ -522,7 +474,7 @@ const el=(c,p=board,txt,tag='div')=>{const e=document.createElement(tag);if(c)e.
 const md=n=>`${dt(n).getUTCMonth()+1}/${dt(n).getUTCDate()}`,
   // 시작일을 모르면 마감일만 적는다
   span=(list,a,b)=>list.some(t=>!t.start)?md(b)+'까지':a===b?md(a):`${md(a)}~${md(b)}`;
-const PAD=14,GAP=12;
+const PAD=14,GAP=32;
 
 function fieldColor(i){
   if(i<0)return 'var(--sub)';
@@ -599,7 +551,7 @@ function paint(e,field){
 // 작업자를 고르면 그 사람이 포함된 Todo만 보여준다. null이면 전체
 let who=null;
 const shown=t=>!who||t.by.includes(who);
-const visible=t=>members(t).some(shown)||draftParent===t.id;
+const visible=t=>members(t).some(shown);
 // 가려진 Todo를 거치는 연결은 그 앞의 보이는 Todo로 잇는다
 const before=t=>[...new Set((t.after||[]).flatMap(id=>{const q=all.find(o=>o.id===id);return visible(q)?[id]:before(q)}))];
 function filters(){
@@ -610,93 +562,183 @@ function filters(){
     b.onclick=()=>{who=name;folded.clear();filters();draw();[...nav.children].find(c=>c.getAttribute('aria-pressed')==='true').focus()};
   });
 }
-const taskDialog=document.querySelector('#todo-editor'),taskForm=document.querySelector('#todo-form');
-const inputs=taskForm.elements,confirmation=document.querySelector('#delete-confirm');
 const groupDialog=document.querySelector('#domains-editor'),groupList=groupDialog.querySelector('.group-list');
 const newGroup=groupDialog.querySelector('.group-new input');
-let deleting=null,groupDraft=[];
+let groupDraft=[];
 function message(dialog,text=''){
   const error=dialog.querySelector('.dialog-error');
   error.hidden=!text;error.textContent=text;
 }
 for(const close of document.querySelectorAll('[data-close]'))close.onclick=()=>close.closest('dialog').close();
 document.querySelector('#export-map').onclick=()=>download(snapshot());
-document.querySelector('#new-task').onclick=()=>addTask();
+plus(document.querySelector('#new-task')).onclick=()=>addTask();
 function option(parent,text,value,checked){
   const label=el('',parent,null,'label'),box=el('',label,null,'input');
   box.type='checkbox';box.value=value;box.checked=checked;
   label.append(text);
   return label;
 }
-const quickField=document.querySelector('#quick-field'),choices=document.querySelector('#todo-fields');
-const extra=document.querySelector('#extra'),search=document.querySelector('#find-task');
 const isoDate=day=>dt(day).toISOString().slice(0,10);
-let taskFields=[];
-function syncDomainInput(){
-  const adding=inputs.domain.value==='new';
-  inputs.newDomain.hidden=!adding;
-  inputs.newDomain.required=adding;
-  if(adding)inputs.newDomain.focus();
+const groupOf=t=>D.groups.find(g=>g.todos.includes(parentOf.get(t)??t));
+function childError(t,parent,changed){
+  const first=firstDay(parent,changed),a=t.start?num(t.start):first,b=num(t.end??parent.end);
+  if(a<first||b>num(parent.end)||a>b)return '부 작업 “'+t.title+'”의 시작일과 마감일을 주 작업 기간 안에서 순서대로 지정하세요.';
 }
-inputs.domain.onchange=syncDomainInput;
-for(const b of taskForm.querySelectorAll('[data-offset]')){
-  b.onclick=()=>{inputs.end.value=isoDate(localDay(new Date())+Number(b.dataset.offset))};
+function addTask(domain,day,insertAfter){
+  const group=domain??D.groups.find(g=>g.todos.some(visible))??D.groups[0];
+  if(!group){manageDomains();return}
+  openRow({group,day,insertAfter});
 }
-function showTaskFields(selected){
-  choices.replaceChildren();
-  taskFields.forEach((name,i)=>{
-    const label=option(choices,name,name,selected.includes(name));
-    label.style.setProperty('--c',fieldColor(i));
-    label.style.setProperty('--soft','color-mix(in srgb,var(--c) 15%,var(--panel))');
+function editTask(task,focus='title'){
+  openRow({task,group:groupOf(task),parent:parentOf.get(task),focus});
+}
+function startChild(parent){
+  folded.delete(parent.id);
+  openRow({group:groupOf(parent),parent});
+}
+// 입력 행은 화면을 다시 그려도 같은 DOM과 초안을 유지한다. 저장 전에는 원본을 바꾸지 않는다.
+function openRow({group,task,parent,day,insertAfter,focus='title'}){
+  closeQuick();
+  const form=document.querySelector('#task-row').content.firstElementChild.cloneNode(true);
+  const input=name=>form.elements.namedItem(name),find=s=>form.querySelector(s);
+  const draft=task?{...task}:{
+    id:crypto.randomUUID(),title:'',field:parent?[...parent.field]:[],
+    by:who?[who]:parent?[...parent.by]:everyone().length===1?everyone():[]
+  };
+  if(day!=null)draft.start=draft.end=isoDate(day);
+  const state=editing={form,group,task,parent,day,insertAfter,draft,dirty:false};
+  const resize=new ResizeObserver(()=>{
+    if(state!==editing){resize.disconnect();return}
+    if(form.offsetHeight+16!==state.height)draw();
   });
-  action(choices,'＋ 새 분야','새 분야 추가',()=>{
-    quickField.hidden=false;inputs.newField.focus();
-  });
-}
-function useField(){
-  const name=inputs.newField.value.trim();
-  if(!name){message(taskDialog,'새 분야 이름을 입력하세요.');inputs.newField.focus();return}
-  if(!taskFields.includes(name))taskFields.push(name);
-  const selected=Array.from(choices.querySelectorAll('input:checked'),e=>e.value);
-  showTaskFields([...selected,name]);quickField.hidden=true;inputs.newField.value='';
-  message(taskDialog);
-}
-document.querySelector('#use-field').onclick=useField;
-document.querySelector('#dismiss-field').onclick=()=>{quickField.hidden=true;inputs.newField.value='';message(taskDialog)};
-inputs.newField.onkeydown=event=>{
-  if(event.key==='Enter'&&!event.isComposing){event.preventDefault();useField()}
-};
-search.oninput=()=>{
-  const term=search.value.trim().toLowerCase();
-  for(const label of document.querySelectorAll('#dependencies label')){
-    label.hidden=!label.textContent.toLowerCase().includes(term);
+  resize.observe(form);
+  form.setAttribute('aria-label',task?'일정 수정':parent?'부 작업 추가':'일정 추가');
+  input('title').value=draft.title;
+  input('note').value=draft.note??'';
+  input('done').checked=!!draft.done;
+  const domain=input('domain'),newName=input('newDomain');
+  D.groups.forEach((g,i)=>domain.add(new Option(g.name,i,false,g===group)));
+  domain.add(new Option('＋ 새 도메인','new'));
+  domain.disabled=!!parent;
+  domain.onchange=()=>{
+    newName.hidden=domain.value!=='new';
+    if(!newName.hidden)newName.focus();
+  };
+  for(const key of ['start','end']){
+    const date=input(key);
+    date.value=draft[key]??'';
+    if(parent){
+      date.min=isoDate(parent.a);date.max=parent.end;
+      date.title+=' · 비우면 주 작업과 동일 ('+(key==='start'?date.min:date.max)+')';
+      if(!date.value){
+        date.value=key==='start'?date.min:date.max;
+        date.classList.add('inherited');
+      }
+      date.oninput=()=>date.classList.remove('inherited');
+    }
   }
-};
-
-function addTask(domain=null,day=null){
-  if(!D.groups.length){manageDomains();return}
-  taskForm.reset();message(taskDialog);
-  inputs.domain.replaceChildren();
-  D.groups.forEach((g,i)=>inputs.domain.add(new Option(g.name,i,false,g===domain)));
-  inputs.domain.add(new Option('＋ 새 도메인 만들기','new'));
-  syncDomainInput();
-  const people=document.querySelector('#task-owners');
-  people.replaceChildren();
-  for(const n of everyone())option(people,n,n,n===who);
-  inputs.start.value=inputs.end.value=day===null?'':isoDate(day);
-  const deps=document.querySelector('#dependencies');
-  deps.replaceChildren();
-  taskFields=[...FIELDS];quickField.hidden=true;showTaskFields([]);
-  extra.open=false;
-  for(const g of D.groups)for(const t of g.todos){
-    const label=option(deps,'',t.id,false);
-    const text=el('',label,null,'span');
-    el('',text,g.name+' · '+md(t.b),'small');el('',text,t.title);
+  input('end').required=!parent;
+  find('.inherit').hidden=!parent;
+  find('.inherit').onclick=()=>{
+    input('start').value=input('start').min;input('end').value=input('end').max;
+    for(const key of ['start','end'])input(key).classList.add('inherited');
+    state.dirty=true;message(form);
+  };
+  find('.links').hidden=!!parent;
+  find('.add-child').hidden=!!parent||!task||!!task.subtasks?.length;
+  find('.add-child').onclick=()=>{
+    if(state.dirty){error('변경 내용을 먼저 저장한 뒤 부 작업을 추가하세요.');return}
+    startChild(task);
+  };
+  function labels(){
+    const names=draft.by.slice(0,2).join(', ')+(draft.by.length>2?' 외 '+(draft.by.length-2)+'명':'');
+    const people=find('.people'),field=find('.field'),deps=find('.deps');
+    people.textContent=names||'작업자 선택';people.title=draft.by.join(', ')||people.textContent;
+    field.textContent=draft.field.join(', ')||'분야';field.title=field.textContent;paint(field,draft.field);
+    deps.textContent=(draft.after??[]).map(id=>byId.get(id).title).join(', ')||'선행 작업 선택';
+    deps.title=deps.textContent;
   }
-  deps.parentElement.hidden=!deps.children.length;
-  search.hidden=deps.children.length<6;
-  taskDialog.showModal();inputs.namedItem('title').focus();
+  labels();
+  state.update=(key,values)=>{state.dirty=true;draft[key]=values;labels()};
+  find('.people').onclick=()=>pick(draft,find('.people'),'by');
+  find('.field').onclick=()=>pick(draft,find('.field'),'field');
+  find('.deps').onclick=()=>editLinks(draft,find('.deps'));
+  const confirm=find('.confirm'),remove=find('.details .danger');
+  remove.hidden=!task;
+  remove.onclick=()=>{
+    const count=task.subtasks?.length??0;
+    confirm.querySelector('span').textContent='“'+task.title+'”'+(count?' 및 부 작업 '+count+'개':'')+'를 삭제할까요?'+
+      (roots.some(t=>t.after?.includes(task.id))?' 후속 일정은 유지되고 연결만 해제됩니다.':'');
+    confirm.hidden=false;confirm.querySelector('button').focus();
+  };
+  confirm.querySelector('button').onclick=()=>{confirm.hidden=true;remove.focus()};
+  confirm.querySelector('.danger').onclick=()=>{
+    if(parent)parent.subtasks=parent.subtasks.filter(t=>t!==task);
+    else{
+      group.todos=group.todos.filter(t=>t!==task);
+      for(const t of roots)if(t.after)t.after=t.after.filter(id=>id!==task.id);
+    }
+    editing=null;commitChanges('일정을 삭제했습니다.');
+  };
+  find('.primary').textContent=task?'저장':'추가';
+  find('.cancel').onclick=()=>{editing=null;draw()};
+  form.oninput=()=>{state.dirty=true;message(form);confirm.hidden=true};
+  form.onkeydown=e=>{
+    if(e.key==='Escape'&&!e.isComposing){
+      e.preventDefault();
+      if(!confirm.hidden)confirm.hidden=true;
+      else find('.cancel').click();
+    }
+  };
+  function error(text){message(form,text);form.scrollIntoView({block:'nearest',inline:'nearest'})}
+  form.onsubmit=event=>{
+    event.preventDefault();
+    if(!confirm.hidden)return;
+    const next={...draft,title:input('title').value.trim(),done:input('done').checked};
+    if(!next.title||!next.by.length){error('할 일과 작업자를 입력하세요.');return}
+    for(const key of ['start','end','note']){
+      const value=input(key).value.trim();
+      const inherited=input(key).classList.contains('inherited')&&value===(key==='start'?input(key).min:input(key).max);
+      if(value&&!inherited)next[key]=value;else delete next[key];
+    }
+    if(next.start!==task?.start||next.end!==task?.end)delete next.drawFrom;
+    const issue=parent?childError(next,parent):taskError(next);
+    if(issue){error(issue);return}
+    let dest=D.groups[domain.value];
+    if(domain.value==='new'){
+      const name=newName.value.trim();
+      if(!name||D.groups.some(g=>g.name===name)){error('비어 있거나 이미 쓰는 도메인 이름입니다.');return}
+      dest={name,todos:[]};D.groups.push(dest);
+    }
+    for(const f of next.field)if(!FIELDS.includes(f))FIELDS.push(f);
+    const list=parent?(parent.subtasks??=[]):dest.todos;
+    if(task&&dest===group)list[list.indexOf(task)]=next;
+    else{
+      if(task)group.todos.splice(group.todos.indexOf(task),1);
+      const index=list.indexOf(insertAfter);
+      list.splice(index<0?list.length:index+1,0,next);
+    }
+    editing=null;
+    commitChanges(task?'일정을 수정했습니다.':parent?'부 작업을 추가했습니다.':'일정을 추가했습니다.',next.id);
+  };
+  draw();
+  input(focus).focus({preventScroll:true});
+  form.scrollIntoView({block:'nearest',inline:'nearest'});
 }
+// 다른 항목을 눌러도 입력 중인 내용은 명시적으로 저장하거나 취소할 때까지 보존한다.
+document.addEventListener('click',event=>{
+  if(!editing||!event.target.closest('.todo,.quick-add,.empty-add,.legend button,nav button,#edit-fields,#edit-domains,#new-task,#notice button'))return;
+  if(!editing.dirty){
+    editing=null;
+    queueMicrotask(()=>{
+      if(!editing&&board.querySelector('.inline-editor')&&!quick.matches(':popover-open'))draw();
+    });
+    return;
+  }
+  event.stopImmediatePropagation();
+  notify('작성 중인 일정을 먼저 저장하거나 취소하세요.');
+  editing.form.scrollIntoView({block:'nearest',inline:'nearest'});
+},true);
 function taskError(t){
   if(!t.title||!t.by.length)return '할 일과 작업자를 입력하세요.';
   if(!t.end||t.start>t.end)return '마감일이 시작일과 같거나 늦어야 합니다.';
@@ -716,56 +758,12 @@ function taskError(t){
   const next=all.find(o=>o.after?.includes(t.id)&&o.end<t.end);
   if(next)return '후속 작업 “'+next.title+'”의 마감일을 먼저 조정하세요.';
   for(const root of [t,...roots.filter(o=>o.after?.includes(t.id))]){
-    const invalid=root.subtasks?.find(c=>c.end&&(c.end>root.end||num(c.end)<firstDay(root,t)));
-    if(invalid)return '부 작업 “'+invalid.title+'”의 마감일이 주 작업 기간을 벗어납니다.';
+    for(const child of root.subtasks??[]){
+      const issue=childError(child,root,t);
+      if(issue)return issue;
+    }
   }
 }
-taskForm.onsubmit=event=>{
-  event.preventDefault();
-  if(!quickField.hidden&&inputs.newField.value.trim())useField();
-  const newName=inputs.newDomain.value.trim();
-  if(inputs.domain.value==='new'&&(!newName||D.groups.some(g=>g.name===newName))){
-    message(taskDialog,'비어 있거나 이미 쓰는 도메인 이름입니다.');inputs.newDomain.focus();return;
-  }
-  const task={
-    id:crypto.randomUUID(),
-    title:inputs.namedItem('title').value.trim(),
-    by:[...new Set([...checked(document.querySelector('#task-owners')),...inputs.owners.value.split(',').map(s=>s.trim()).filter(Boolean)])],
-    field:checked(choices),end:inputs.end.value
-  };
-  if(inputs.start.value)task.start=inputs.start.value;
-  if(inputs.note.value.trim())task.note=inputs.note.value.trim();
-  const after=checked(document.querySelector('#dependencies'));
-  if(after.length)task.after=after;
-  const error=taskError(task);
-  if(error){message(taskDialog,error);return}
-  FIELDS.splice(0,FIELDS.length,...taskFields);
-  if(inputs.domain.value==='new')D.groups.push({name:newName,todos:[]});
-  const dest=inputs.domain.value==='new'?D.groups.at(-1):D.groups[inputs.domain.value];
-  dest.todos.push(task);
-  taskDialog.close();commitChanges('일정을 추가했습니다.',task.id);
-};
-function confirmDelete(task){
-  deleting=task;
-  const next=roots.filter(t=>t.after?.includes(task.id));
-  confirmation.querySelector('p').textContent='“'+task.title+'” 일정을 삭제합니다.'+
-    (task.subtasks?.length?' 부 작업 '+task.subtasks.length+'개도 함께 삭제됩니다.':'')+
-    (next.length?' 다음 일정은 유지되고 연결만 해제됩니다. '+next.map(t=>t.title).join(', '):'');
-  confirmation.returnValue='cancel';confirmation.showModal();
-};
-confirmation.querySelector('form').onsubmit=event=>{
-  if(event.submitter?.value!=='delete')return;
-  event.preventDefault();
-  confirmation.close();
-  const parent=parentOf.get(deleting);
-  if(parent)parent.subtasks=parent.subtasks.filter(t=>t!==deleting);
-  else{
-    for(const g of D.groups)g.todos=g.todos.filter(t=>t!==deleting);
-    for(const t of roots)if(t.after)t.after=t.after.filter(id=>id!==deleting.id);
-  }
-  commitChanges('일정을 삭제했습니다.');
-};
-
 document.querySelector('#edit-domains').onclick=manageDomains;
 function manageDomains(){
   groupDraft=D.groups.map(g=>({name:g.name,todos:[...g.todos]}));
@@ -845,27 +843,31 @@ function closeQuick(){
   anchorCard?.classList.remove('selected');anchorCard=null;
 }
 quick.ontoggle=()=>{
-  if(!quick.matches(':popover-open')){closeQuick();refreshLayout()}
+  if(!quick.matches(':popover-open')){
+    closeQuick();
+    if(!editing&&board.querySelector('.inline-editor'))draw();else refreshLayout();
+  }
 };
 function pop(anchor,heading,kind='',side=false){
   closeQuick();
-  anchorCard=anchor.closest('.todo,.draft');anchorCard.classList.add('selected');
+  anchorCard=anchor.closest('.todo,.inline-editor');anchorCard.classList.add('selected');
   quick.className=kind;quick.setAttribute('aria-label',heading);
   quickForm.replaceChildren();quickForm.onsubmit=event=>event.preventDefault();
   const header=el('',quickForm,null,'header');
   el('',header,heading,'strong');
   const count=el('',header,null,'output');
-  if(kind==='tools')header.hidden=true;
+
   const content=el('',quickForm);
   const error=el('dialog-error',quickForm,null,'p');
   error.hidden=true;error.setAttribute('role','alert');
   const footer=el('',quickForm,null,'footer');footer.hidden=true;
   function show(){
     if(!quick.matches(':popover-open'))quick.showPopover();
-    const a=anchor.getBoundingClientRect(),card=anchorCard.getBoundingClientRect();
+    const a=anchor.getBoundingClientRect(),inRow=anchorCard.classList.contains('inline-editor');
+    const card=inRow?a:anchorCard.getBoundingClientRect();
     const w=quick.offsetWidth,h=quick.offsetHeight;
     let x=card.left+(card.width-w)/2,y=card.bottom+8;
-    if(side&&(card.right+w+18<innerWidth||card.left>w+18)){
+    if(side&&!inRow&&(card.right+w+18<innerWidth||card.left>w+18)){
       x=card.right+w+18<innerWidth?card.right+10:card.left-10-w;
       y=a.top;
     }else if(y+h>innerHeight-10)y=card.top-8-h;
@@ -888,7 +890,7 @@ function pop(anchor,heading,kind='',side=false){
 }
 function replaceTask(t,next){
   const parent=parentOf.get(t);
-  const error=parent?null:taskError(next);
+  const error=parent?childError(next,parent):taskError(next);
   if(error)return error;
   const items=parent?parent.subtasks:D.groups.find(g=>g.todos.includes(t)).todos;
   items[items.indexOf(t)]=next;
@@ -925,9 +927,7 @@ function pick(task,anchor,key){
     addName();
     if(people&&!selected.size)return '작업자를 한 명 이상 선택하세요.';
     const value=[...selected];
-    if(task===childDraft){
-      task[key]=value;draw();focusDraft();return;
-    }
+    if(task===editing?.draft){editing.update(key,value);return}
     if(!people)for(const name of value)if(!FIELDS.includes(name))FIELDS.push(name);
     return replaceTask(task,{...task,[key]:value});
   });
@@ -937,108 +937,17 @@ function pick(task,anchor,key){
   show();
   if(!choices.size)create.click();
 }
-function changeDates(task,anchor){
-  const {content,submit,show}=pop(anchor,'날짜 변경','wide-editor');
-  content.className='form-grid';
-  function date(label,name,value){
-    const input=el('',el('',content,label,'label'),null,'input');
-    input.type='date';input.name=name;input.value=value??'';input.max='9999-12-31';return input;
-  }
-  const parent=parentOf.get(task);
-  if(parent){
-    const end=date('부 작업 마감일 (비우면 주 작업과 동일)','end',task.end);
-    end.min=isoDate(parent.a);end.max=parent.end;
-    end.parentElement.className='wide';
-    submit(()=>{
-      const next={...task};
-      if(end.value)next.end=end.value;else delete next.end;
-      return replaceTask(task,next);
-    });
-    show();return;
-  }
-  const start=date('시작일 (선택)','start',task.start),end=date('마감일','end',task.end);
-  end.required=true;
-  submit(()=>{
-    const next={...task,end:end.value};
-    if(start.value)next.start=start.value;else delete next.start;
-    if(next.end!==task.end||next.start!==task.start)delete next.drawFrom;
-    return replaceTask(task,next);
-  });
-  show();
-}
-function editNote(task,anchor){
-  const {content,submit,show}=pop(anchor,'메모','wide-editor');
-  const input=el('',content,null,'input');input.value=task.note??'';input.placeholder='메모를 입력하세요';
-  submit(()=>{
-    const next={...task};
-    if(input.value.trim())next.note=input.value.trim();else delete next.note;
-    return replaceTask(task,next);
-  });
-  show();input.focus();
-}
 function editLinks(task,anchor){
   const {content,submit,show}=pop(anchor,'선행 작업 연결','wide-editor');
   const search=el('',content,null,'input');search.type='search';search.placeholder='도메인 또는 할 일 검색';
   const list=el('pick-list',content);
   for(const g of D.groups)for(const t of g.todos){
-    if(t!==task)option(list,g.name+' · '+t.title,t.id,task.after?.includes(t.id)??false);
+    if(t.id!==task.id)option(list,g.name+' · '+t.title,t.id,task.after?.includes(t.id)??false);
   }
   if(!list.children.length)el('',list,'연결할 다른 일정이 없습니다.','p');
   search.hidden=list.children.length<6;
   search.oninput=()=>{for(const row of list.children)row.hidden=!row.textContent.toLowerCase().includes(search.value.toLowerCase())};
-  submit(()=>replaceTask(task,{...task,after:checked(list)}));show();
-}
-function taskMenu(task,anchor){
-  const {content,show}=pop(anchor,'작업 메뉴','tools');
-  if(!parentOf.has(task))action(content,'＋ 부 작업','부 작업 추가',()=>startChild(task)).className='child-add';
-  else action(content,'마감일','부 작업 마감일',()=>changeDates(task,anchor));
-  action(content,'메모','메모',()=>editNote(task,anchor));
-  if(!parentOf.has(task))action(content,'연결','선행 작업 연결',()=>editLinks(task,anchor));
-  action(content,'···','더보기',()=>{
-    const menu=pop(anchor,'더보기','',true);
-    menu.content.className='menu';
-    if(!parentOf.has(task)){
-      action(menu.content,'도메인 이동','도메인 이동',()=>{
-        const move=pop(anchor,'도메인 이동','',true);
-        move.content.className='menu';
-        const old=D.groups.find(g=>g.todos.includes(task));
-        D.groups.forEach(g=>{
-          const b=action(move.content,g.name,g.name+' 도메인',()=>{
-            closeQuick();
-            if(g===old)return;
-            old.todos.splice(old.todos.indexOf(task),1);g.todos.push(task);
-            commitChanges('도메인을 변경했습니다.',task.id);
-          });
-          if(g===old)b.setAttribute('aria-current','true');
-        });
-        move.show();
-      });
-    }
-    action(menu.content,'삭제','삭제',()=>{closeQuick();confirmDelete(task)}).className='danger';
-    menu.show();
-  });
-  show();
-}
-function renameTask(card,task){
-  const form=el('rename',card,null,'form');
-  const input=el('',form,null,'input');
-  input.setAttribute('aria-label','할 일 이름 수정');
-  input.value=task.title;input.required=true;
-  const save=el('',form,'✓','button');
-  save.setAttribute('aria-label','제목 저장');
-  const close=()=>form.remove();
-  form.onclick=event=>event.stopPropagation();
-  form.onkeydown=event=>{if(event.key==='Escape'&&!event.isComposing)close()};
-  form.onsubmit=event=>{
-    event.preventDefault();
-    const title=input.value.trim();
-    if(!title){input.focus();return}
-    close();
-    if(title!==task.title)replaceTask(task,{...task,title});
-  };
-  form.onfocusout=event=>{if(!form.contains(event.relatedTarget))close()};
-  save.onmousedown=event=>event.preventDefault();
-  input.select();
+  submit(()=>editing.update('after',checked(list)));show();
 }
 function owners(parent,t){
   const p=action(parent,'',t.title+' 작업자 변경 · '+t.by.join(', '),()=>pick(t,p,'by'));
@@ -1050,88 +959,53 @@ function fieldKey(parent,t){
   const button=action(parent,'',t.title+' 분야 변경 · '+(t.field.join(', ')||'미지정'),()=>pick(t,button,'field'));
   button.className='field-key'+(t.field.length?'':' blank');
 }
-function focusDraft(){
-  const input=board.querySelector('.draft input');
-  input?.focus();input?.scrollIntoView({block:'nearest',inline:'nearest'});
-}
-function startChild(t){
-  closeQuick();
-  if(childDraft&&draftParent!==t.id){notify('작성 중인 부 작업을 먼저 저장하거나 취소하세요.');focusDraft();return}
-  folded.delete(t.id);
-  draftParent=t.id;
-  childDraft??={id:crypto.randomUUID(),title:'',by:who?[who]:[...t.by],field:[...t.field]};
-  draw();focusDraft();
-}
-function cancelChild(){childDraft=null;draftParent=null;draw()}
-function childForm(stack,t){
-  const draft=childDraft,form=el('subtask draft',stack,null,'form');
-  paint(form,draft.field);
-  fieldKey(form,draft);
-  const title=el('',form,null,'input');
-  title.required=true;title.placeholder='부 작업 이름';title.value=draft.title;
-  title.oninput=()=>draft.title=title.value;
-  owners(form,draft);
-  const submit=el('submit',form,'↵','button');submit.title='부 작업 추가';
-  action(form,'×','부 작업 취소',cancelChild).className='cancel';
-  form.onkeydown=event=>{if(event.key==='Escape'&&!event.isComposing)cancelChild()};
-  form.onsubmit=event=>{
-    event.preventDefault();draft.title=title.value.trim();
-    if(!draft.title){title.focus();return}
-    for(const name of draft.field)if(!FIELDS.includes(name))FIELDS.push(name);
-    (t.subtasks??=[]).push(draft);
-    childDraft=null;draftParent=null;
-    commitChanges('부 작업을 추가했습니다.',draft.id);
-  };
-}
 function card(t,parent=board,child=false){
   const e=el('todo'+(child?' subtask':'')+(t.done?' done':''),parent);
   paint(e,t.field);e.dataset.id=t.id;
   const c=child?e:el('in',e),top=child?e:el('top',c);
   fieldKey(top,t);
-  const title=action(top,t.title,t.title+' 제목 수정',()=>renameTask(e,t));
-  title.className='t';title.title=t.title+' · 제목 수정 · Enter로 저장';
+  const title=action(top,t.title,t.title+' 일정 수정',()=>editTask(t));
+  title.className='t';title.title=t.title+' · 일정 수정';
   const meta=child?e:el('meta',c);
-  if(!child||t.end){
-    const date=action(meta,child?md(num(t.end))+'까지':span([t],t.a,t.b),'날짜 변경',()=>changeDates(t,date));
-    date.className='when';
-  }
-  const more=action(meta,'···',t.title+' 작업 메뉴',()=>taskMenu(t,e));more.className='more';
+  const parentTask=parentOf.get(t);
+  const dateLabel=child?span([t],t.start?num(t.start):parentTask.a,num(t.end??parentTask.end)):span([t],t.a,t.b);
+  const date=action(meta,dateLabel,'날짜 변경',()=>editTask(t,'start'));
+  date.className='when';
+  const more=action(meta,'···',t.title+' 상세 수정',()=>editTask(t));more.className='more';
   owners(meta,t);
   const q=action(top,'',t.title+' 완료',()=>{t.done=!t.done;persist('완료 상태를 변경했습니다.');draw()});
   q.className='check';q.setAttribute('role','checkbox');q.setAttribute('aria-checked',!!t.done);
   q.innerHTML='<svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6"/></svg>';
   if(t.note){
-    const note=action(c,t.note,'메모 수정',()=>editNote(t,note));
+    const note=action(c,t.note,'메모 수정',()=>editTask(t,'note'));
     note.className='note';
     if(!child)c.insertBefore(note,meta);
   }
-  e.onclick=event=>{if(!event.target.closest('button,input,form'))taskMenu(t,e)};
+  e.onclick=event=>{if(!event.target.closest('button,input,form'))editTask(t)};
   e.oncontextmenu=event=>{
-    if(event.target.closest('input'))return;
-    event.preventDefault();taskMenu(t,e);
+    if(editing){event.preventDefault();return}
+    event.preventDefault();editTask(t);
   };
-  if(!child){
-    for(const [key,name] of [['start','시작일'],['end','마감일']]){
-      const handle=action(e,'',name+' 조절',()=>changeDates(t,e));
-      handle.className='handle';handle.dataset.edge=key;
-    }
-    if(t.subtasks?.length||draftParent===t.id){
-      const controls=el('child-controls',e);
-      const count=t.subtasks?.filter(s=>s.done).length??0;
-      const open=!folded.has(t.id);
-      const toggle=action(controls,(open?'⌄':'›')+' 부 작업  '+count+'/'+(t.subtasks?.length??0),'부 작업 '+(open?'접기':'펼치기'),()=>{
-        if(toggle.hasAttribute('data-away')){
-          e.parentElement.querySelector('.subtask')?.scrollIntoView({block:'nearest',inline:'start'});
-          return;
-        }
-        if(open)folded.add(t.id);else folded.delete(t.id);
-        draw();
-        if(!open)[...board.querySelectorAll('.stack')].find(s=>s.firstChild.dataset.id===t.id)
-          ?.querySelector('.subtask')?.scrollIntoView({block:'nearest',inline:'nearest'});
-      });
-      toggle.setAttribute('aria-expanded',open);
-      action(controls,'＋ 부 작업 추가','부 작업 추가',()=>startChild(t));
-    }
+  for(const [key,name] of [['start','시작일'],['end','마감일']]){
+    const handle=action(e,'',name+' 조절',()=>editTask(t,key));
+    handle.className='handle';handle.dataset.edge=key;
+  }
+  if(!child&&t.subtasks?.length){
+    const controls=el('child-controls',e);
+    const count=t.subtasks?.filter(s=>s.done).length??0;
+    const open=!folded.has(t.id);
+    const toggle=action(controls,(open?'⌄':'›')+' 부 작업  '+count+'/'+(t.subtasks?.length??0),'부 작업 '+(open?'접기':'펼치기'),()=>{
+      if(toggle.hasAttribute('data-away')){
+        toggle.awayCard?.scrollIntoView({block:'nearest',inline:'start'});
+        return;
+      }
+      if(open)folded.add(t.id);else folded.delete(t.id);
+      draw();
+      if(!open)[...board.querySelectorAll('.stack')].find(s=>s.firstChild.dataset.id===t.id)
+        ?.querySelector('.subtask')?.scrollIntoView({block:'nearest',inline:'nearest'});
+    });
+    toggle.setAttribute('aria-expanded',open);
+    plus(action(controls,'부 작업 추가','부 작업 추가',()=>startChild(t)));
   }
   return e;
 }
@@ -1161,30 +1035,43 @@ function enableDrag(edges){
     const {t,edge,origin,clientX,guide,tag}=drag;
     const px=clientX-board.getBoundingClientRect().left;
     const day=from+column(px);
+    const parent=parentOf.get(t);
+    const first=parent?(t.start?num(t.start):parent.a):t.a;
+    const last=parent?num(t.end??parent.end):t.b;
     const next={...t};
+    const shift=(date,delta)=>isoDate(num(date)+delta);
     if(edge==='start'){
-      next.start=isoDate(Math.min(day,t.b));delete next.drawFrom;
+      next.start=isoDate(Math.min(day,last));delete next.drawFrom;
     }else if(edge==='end'){
-      next.end=isoDate(Math.max(day,t.a));delete next.drawFrom;
+      next.end=isoDate(Math.max(day,first));delete next.drawFrom;
     }else{
       const delta=day-origin;
-      for(const key of ['start','end','drawFrom'])if(t[key])next[key]=isoDate(num(t[key])+delta);
+      if(parent){
+        next.start=isoDate(first+delta);next.end=isoDate(last+delta);
+      }else{
+        for(const key of ['start','end','drawFrom'])if(t[key])next[key]=shift(t[key],delta);
+        if(t.subtasks)next.subtasks=t.subtasks.map(child=>{
+          const moved={...child};
+          for(const k of ['start','end'])if(child[k])moved[k]=shift(child[k],delta);
+          return moved;
+        });
+      }
     }
-    const a=edge==='start'?num(next.start):edge==='end'?t.a:t.a+day-origin;
-    const b=num(next.end);
-    const error=taskError(next);
+    const a=parent?(next.start?num(next.start):parent.a):firstDay(next);
+    const b=num(next.end??parent?.end);
+    const error=parent?childError(next,parent):taskError(next);
     const left=edges[Math.max(0,Math.min(days,a-from))],right=edges[Math.min(days,Math.max(0,b-from+1))];
     guide.style.left=left+'px';guide.style.width=Math.max(4,right-left)+'px';
     guide.classList.toggle('invalid',!!error);
     dates.querySelectorAll('.day').forEach((d,i)=>d.classList.toggle('target',i+from>=a&&i+from<=b));
-    tag.textContent=error||(next.start?md(a)+' – '+md(b)+' · '+(b-a+1)+'일간':md(b)+'까지');
+    tag.textContent=error||(parent||next.start?md(a)+' – '+md(b)+' · '+(b-a+1)+'일간':md(b)+'까지');
     tag.style.left=Math.max(10,Math.min(innerWidth-tag.offsetWidth-10,clientX-tag.offsetWidth/2))+'px';
     tag.style.top=Math.max(10,Math.min(innerHeight-tag.offsetHeight-8,drag.rect.bottom+9))+'px';
     drag.next=next;drag.error=error;
   }
   board.onpointerdown=event=>{
-    const card=event.target.closest('.todo:not(.subtask)');
-    if(!card||event.button!==0||event.target.closest('input,form,.check,.by,.field-key,.more,.child-controls,.note'))return;
+    const card=event.target.closest('.todo');
+    if(editing||!card||event.button!==0||event.target.closest('input,form,.check,.by,.field-key,.more,.child-controls,.note'))return;
     clear();
     const t=byId.get(card.dataset.id);
     const edge=event.target.closest('.handle')?.dataset.edge;
@@ -1201,6 +1088,7 @@ function enableDrag(edges){
       if(Math.abs(drag.x-event.clientX)<5)return;
       closeQuick();if(event.isTrusted)board.setPointerCapture(event.pointerId);
       board.classList.remove('dim');board.classList.add('dragging');
+      board.onmouseleave();
       drag.tag=el('drag-preview',document.body);
       drag.guide=el('drag-range');
       drag.guide.style.top=drag.rect.top-board.getBoundingClientRect().top+'px';
@@ -1250,16 +1138,19 @@ todayButton.onclick=()=>{
 let fitContents=()=>{};
 function trackCards(){
   // 레이아웃을 그릴 때만 좌표를 읽는다. 매 스크롤에는 바뀐 여백만 반영한다.
-  const rows=[...board.querySelectorAll('.stack>.todo,.stack>.draft')].map(el=>{
+  const rows=[...board.querySelectorAll('.stack>.todo')].map(el=>{
     const left=el.parentElement.offsetLeft+el.offsetLeft;
     const toggle=el.querySelector('[aria-expanded="true"]');
     const children=toggle?[...el.parentElement.querySelectorAll('.todo.subtask')]:[];
-    const firstEnd=Math.min(...children.map(c=>el.parentElement.offsetLeft+c.offsetLeft+c.offsetWidth));
+    const earliest=children.sort((a,b)=>a.offsetLeft+a.offsetWidth-b.offsetLeft-b.offsetWidth)[0];
+    const firstEnd=earliest?el.parentElement.offsetLeft+earliest.offsetLeft+earliest.offsetWidth:Infinity;
+    if(earliest)toggle.awayCard=earliest;
     return {el,left,right:left+el.offsetWidth,height:el.offsetHeight,toggle,firstEnd,label:toggle?.textContent};
   });
   let last;
   fitContents=()=>{
     const start=panel.scrollLeft,end=start+panel.clientWidth-domains.offsetWidth;
+    if(editing)editing.form.style.left=(start+16)+'px';
     if(start===last)return;
     last=start;
     for(const row of rows){
@@ -1294,6 +1185,12 @@ const icons=[
   [/설정/,'M3 7h5M13 7h8M3 17h9M17 17h4M13 7a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0M17 17a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0'],
   [/검색/,'M17 10a7 7 0 1 1-14 0a7 7 0 1 1 14 0M15 15L22 22']
 ];
+function plus(button){
+  const svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('viewBox','0 0 14 14');svg.setAttribute('aria-hidden','true');svg.classList.add('plus-icon');
+  svg.innerHTML='<path d="M1 7H13 M7 1V13" fill="none" stroke="currentColor" stroke-width="2"/>';
+  button.prepend(svg);return button;
+}
 function heading(z,list){
   const h=el('zone',domains);
   const icon=icons.find(([pattern])=>pattern.test(z.s.name))?.[1]||'M3 6h7l2 3h9v11H3Z';
@@ -1303,7 +1200,7 @@ function heading(z,list){
   const meta=el('',label,list.length?span(z.s.todos,z.a,z.b):'일정 없음','small');
   const tasks=list.flatMap(members).filter(shown);
   el('',meta,tasks.filter(t=>t.done).length+'/'+tasks.length,'em');
-  action(h,'＋',z.s.name+' 일정 추가',()=>addTask(z.s)).className='quick-add';
+  plus(action(h,'',z.s.name+' 일정 추가',()=>addTask(z.s))).className='quick-add';
   return h;
 }
 // 모든 작업을 기준으로 폭을 계산해 필터를 바꿔도 날짜 열이 움직이지 않는다.
@@ -1314,12 +1211,12 @@ function dayWidths(room){
     e.classList.add('measure');
     return {t,e};
   });
-  for(const {t,e} of measures)t.width=t.subtasks?.length||draftParent===t.id?264:Math.min(252,Math.max(144,e.offsetWidth+4));
+  for(const {t,e} of measures)t.width=t.subtasks?.length?264:Math.min(252,Math.max(144,e.offsetWidth+4));
   for(const {e} of measures)e.remove();
-  // 마감이 빠른 부 작업도 제목과 작업자를 표시할 공간이 필요하다.
-  const ranges=roots.map(t=>({
-    a:t.a,b:Math.min(t.b,...(t.subtasks??[]).filter(c=>c.end).map(c=>num(c.end))),width:t.width
-  }));
+  // 기간이 짧은 부 작업은 해당 열만 늘린다.
+  const ranges=roots.flatMap(t=>[t,...(t.subtasks??[]).map(c=>({
+    a:c.start?num(c.start):t.a,b:c.end?num(c.end):t.b,width:264
+  }))]);
   for(const t of ranges.sort((p,q)=>(p.b-p.a)-(q.b-q.a))){
     const count=t.b-t.a+1;
     const available=widths.slice(t.a-from,t.b-from+1).reduce((a,b)=>a+b,0);
@@ -1357,10 +1254,19 @@ function refreshLayout(){
 }
 function draw(){
   cancelDrag?.();closeQuick();
+  const focused=editing?.form.contains(document.activeElement)?document.activeElement:null;
   const left=panel.scrollLeft,topOffset=panel.scrollTop;
   layoutWidth=panel.clientWidth;
   board.replaceChildren();dates.replaceChildren();domains.replaceChildren();
   const slots=[];
+  let editorHeight=0;
+  if(editing){
+    const form=editing.form;
+    board.append(form);
+    form.style.width=(panel.clientWidth-domains.offsetWidth-32)+'px';
+    editorHeight=form.offsetHeight+16;
+    editing.height=editorHeight;
+  }
   board.classList.remove('dim');
   const zones=D.groups.map(s=>({s,a:Math.min(...s.todos.map(t=>t.a)),b:Math.max(...s.todos.map(t=>t.b))}));
   const at=[PAD],room=panel.clientWidth-domains.offsetWidth;
@@ -1376,12 +1282,12 @@ function draw(){
   let y=0;
   for(const z of zones){
     const list=z.s.todos.filter(visible);
-    if(!list.length&&who)continue;
+    if(!list.length&&who&&editing?.group!==z.s)continue;
     const h=heading(z,list),rows=[];
-    if(!list.length){
+    if(!list.length&&editing?.group!==z.s){
       const empty=el('empty-row');
       empty.style.top=y+'px';empty.style.height='120px';
-      action(empty,'＋ 일정 추가',z.s.name+'에 일정 추가',()=>addTask(z.s)).className='empty-add';
+      plus(action(empty,'일정 추가',z.s.name+'에 일정 추가',()=>addTask(z.s))).className='empty-add';
     }
     const wideDays=new Set(list.filter(t=>t.a===t.b&&t.width===264).map(t=>t.a));
     for(const t of list){
@@ -1394,56 +1300,118 @@ function draw(){
       const main=card(t,e);
       e.style.left=l+'px';e.style.width=w+'px';
       if(!shown(t))main.classList.add('context');
-      main.title='카드 이동 · 양 끝으로 기간 조절 · 클릭하여 메뉴 열기';
+      main.title='카드 이동 · 양 끝으로 기간 조절 · 클릭하여 일정 수정';
       if(!folded.has(t.id)){
         for(const child of t.subtasks??[])if(shown(child)){
           const row=card(child,e,true);
+          if(child.start&&num(child.start)>t.a){
+            const indent=x(num(child.start))-x(t.a)-26;
+            row.style.setProperty('--indent',indent+'px');
+            row.style.marginLeft=(indent+26)+'px';
+          }
           if(child.end)row.style.marginRight=(x(t.b+1)-x(num(child.end)+1))+'px';
         }
       }
-      if(draftParent===t.id)childForm(e,t);
       e.onmouseenter=()=>focus(t.id);e.onmouseleave=()=>focus();
       const entry={e,l,r:l+w,t,main};
       const free=rows.find(row=>row.every(o=>t.a>o.t.b||t.b<o.t.a));
       if(free)free.push(entry);else rows.push([entry]);
     }
+    let insertAt=0;
+    const active=editing?.group===z.s;
+    if(active){
+      const anchor=editing.parent??editing.task??editing.insertAfter;
+      const index=rows.findIndex(row=>row.some(o=>o.t===anchor));
+      insertAt=index<0?rows.length:index+1;
+      if(editing.task){
+        const row=rows[index],item=row.find(o=>o.t===anchor);
+        const target=[...item.e.children].find(e=>e.dataset.id===editing.task.id);
+        target.classList.add('editing');
+        // 다른 카드와 나란히 놓인 행도 편집 영역을 가리지 않게 한다.
+        const siblings=row.filter(o=>o!==item).map(o=>o.e.offsetHeight);
+        const at=Math.max(target.offsetTop+target.offsetHeight,...siblings);
+        const spacer=document.createElement('div');
+        spacer.style.height=(at-target.offsetTop-target.offsetHeight+editorHeight)+'px';
+        target.after(spacer);
+        row.editAt=at;
+      }
+    }
+    const adding=active&&!editing.task;
     for(const row of rows)row.height=Math.max(...row.map(o=>o.e.offsetHeight));
-    const content=rows.reduce((sum,row)=>sum+row.height,0)+(rows.length-1)*GAP;
-    const height=Math.max(120,content+36,h.offsetHeight);
+    const content=rows.reduce((sum,row)=>sum+row.height,0)+Math.max(0,rows.length-1)*GAP+(adding?editorHeight:0);
+    const height=Math.max(120,content+16+GAP,h.offsetHeight);
     h.style.height=height+'px';
-    slots.push({domain:z.s,top:y,bottom:y+height});
+    slots.push({domain:z.s,top:y,bottom:y+height,rows});
     if(y)el('rule').style.top=(y-1)+'px';
-    let ty=y+(height-content)/2;
-    for(const row of rows){
+    let ty=y+(height-content-GAP+16)/2;
+    if(adding&&!rows.length)editing.form.style.top=(ty+8)+'px';
+    for(const [i,row] of rows.entries()){
+      row.top=ty;row.bottom=ty+row.height;
       for(const o of row){
         const hh=o.main.offsetHeight;
-        const y=ty+(row.height-o.e.offsetHeight<30?(row.height-o.e.offsetHeight)/2:0);
+        const y=ty+(row.editAt||row.height-o.e.offsetHeight>=30?0:(row.height-o.e.offsetHeight)/2);
         o.e.style.top=y+'px';
         box[o.t.id]={...o,y,m:y+hh/2,b:y+hh,bottom:y+o.e.offsetHeight};
+      }
+      if(row.editAt)editing.form.style.top=(ty+row.editAt+8)+'px';
+      if(adding&&insertAt===i+1){
+        editing.form.style.top=(row.bottom+8)+'px';
+        ty+=editorHeight;
       }
       ty+=row.height+GAP;
     }
     y+=height;
   }
   board.style.height=y+'px';
-  // 빈 칸에 마우스를 두면 그 도메인과 날짜로 일정을 만들 수 있다.
-  const add=action(board,'＋','이 날짜에 일정 추가',()=>addTask(add.domain,add.day));
+  // 날짜별로 행을 찾아, 이미 차 있는 열에도 주 작업과 부 작업 묶음 아래에 삽입점을 둔다.
+  const highlight=el('day-highlight');board.insertBefore(highlight,svg);
+  highlight.hidden=true;
+  let marked=[];
+  function mark(slot,a,b){
+    marked.forEach(d=>d.classList.remove('target'));marked=[];
+    highlight.hidden=!slot;
+    if(!slot)return;
+    for(let d=a;d<=b;d++){
+      const day=dates.children[d-from];
+      day.classList.add('target');marked.push(day);
+    }
+    highlight.style.cssText='left:'+x(a)+'px;width:'+(x(b+1)-x(a))+'px;top:'+slot.top+'px;height:'+(slot.bottom-slot.top)+'px';
+  }
+  const add=plus(action(board,'','이 날짜에 일정 추가',()=>addTask(add.domain,add.day,add.after)));
   add.tabIndex=-1;add.hidden=true;add.className='day-add';
-  board.onmouseleave=()=>{add.hidden=true};
+  if(editing){
+    const slot=slots.find(s=>s.domain===editing.group);
+    const t=editing.task,p=editing.parent;
+    if(t)mark(slot,p?(t.start?num(t.start):p.a):t.a,p?num(t.end??p.end):t.b);
+    else if(editing.day!=null)mark(slot,editing.day,editing.day);
+  }
+  function hideAdd(){
+    if(add.hidden)return;
+    add.hidden=true;mark(null);
+  }
+  board.onmouseleave=hideAdd;
   board.onmousemove=event=>{
-    if(event.target===add)return;
-    add.hidden=true;
-    if(event.target.closest('.stack,.empty-add'))return;
+    if(editing||event.target.closest('.day-add'))return;
+    if(board.classList.contains('dragging')||event.target.closest('.empty-add')){hideAdd();return}
     const rect=board.getBoundingClientRect();
     const px=event.clientX-rect.left,py=event.clientY-rect.top;
-    const slot=slots.find(row=>py>=row.top&&py<row.bottom);
+    const slot=slots.find(s=>py>=s.top&&py<s.bottom);
     const i=at.findIndex(edge=>px<edge)-1;
-    if(!slot||i<0||i>=days||!slot.domain.todos.length)return;
-    const cx=(at[i]+at[i+1])/2,cy=(slot.top+slot.bottom)/2;
-    if(Object.values(box).some(c=>cx>c.l-16&&cx<c.r+16&&cy>c.y-16&&cy<c.bottom+16))return;
-    add.hidden=false;add.domain=slot.domain;add.day=from+i;
-    add.title=slot.domain.name+' · '+md(add.day)+' 일정 추가';
-    add.style.left=cx+'px';add.style.top=cy+'px';add.classList.add('show');
+    if(!slot||i<0||i>=days){hideAdd();return}
+    const day=from+i,cx=(at[i]+at[i+1])/2;
+    const row=slot.rows.find(r=>py<=r.bottom+GAP)||slot.rows.at(-1);
+    const occupied=row?.find(o=>o.t.a<=day&&day<=o.t.b);
+    if(!add.hidden&&add.domain===slot.domain&&add.day===day&&add.row===row)return;
+    const cy=occupied?row.bottom+GAP/2:row?(row.top+row.bottom)/2:(slot.top+slot.bottom)/2;
+    add.hidden=false;add.domain=slot.domain;add.day=day;add.row=row;add.after=occupied?.t;
+    add.title=slot.domain.name+' · '+md(day)+(occupied?' 같은 날짜에 추가':' 일정 추가');
+    add.setAttribute('aria-label',add.title);
+    add.toggleAttribute('data-busy',!!occupied);
+    const width=Math.min(144,at[i+1]-at[i]-8);
+    add.style.setProperty('--line-width',width+'px');
+    add.classList.toggle('flip',cx+width/2+95>panel.scrollLeft+room);
+    add.style.left=cx+'px';add.style.top=cy+'px';
+    mark(slot,day,day);
   };
   roots.filter(visible).forEach(t=>before(t).forEach(id=>{
     const s=box[id],d=box[t.id],dir=Math.sign(d.y-s.y),ex=d.l-7;let x0,y0,p;
@@ -1467,7 +1435,7 @@ function draw(){
   document.querySelector('.total span').textContent=`${all.filter(shown).length}개 중 ${all.filter(t=>shown(t)&&t.done).length}개 완료`;
   const bar=document.querySelector('.total div');bar.replaceChildren();
   all.filter(shown).forEach(t=>paint(el(t.done?'f':'',bar,null,'i'),t.field));
-  panel.scrollLeft=left;panel.scrollTop=topOffset;updateControls();trackCards();
+  panel.scrollLeft=left;panel.scrollTop=topOffset;updateControls();trackCards();focused?.focus({preventScroll:true});
 }
 document.querySelector('h1').textContent=document.title=D.title;
 showFields();
