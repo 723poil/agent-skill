@@ -87,18 +87,46 @@ function exercise() {
       check(query(child + '.when').textContent === '12/31까지', '부 작업 마감일 복원');
       check(linked(), '선행 작업 연결 복원');
       checkSpan('send', '2027-01-18', '2027-01-31');
-      check(query('.total span').textContent.startsWith('9개'), '브라우저 복원');
+      check(query('.total span').textContent.startsWith('11개'), '브라우저 복원');
       check(parent().subtasks.at(-1).title === '제목 다듬기', '부 작업 복원');
     } else {
       check(!linked(), '지정하지 않은 선행 작업');
       checkSpan('send', '2026-12-28', '2027-01-31');
+      const panel = query('.panel');
+      const scroll = x => {
+        panel.scrollLeft = x;
+        panel.dispatchEvent(new Event('scroll'));
+      };
+      const inView = selector => {
+        const rect = query(selector).getBoundingClientRect();
+        return rect.width > 0 && rect.left >= query('.domains').getBoundingClientRect().right - 1
+          && rect.right <= panel.getBoundingClientRect().right + 1;
+      };
+      const send = '[data-id="send"] ';
+      const width = query(send).offsetWidth;
+      const max = panel.scrollWidth - panel.clientWidth;
+      check(max > 0, '스크롤이 필요한 일정표');
+      for (const x of [0, max / 2, max]) {
+        scroll(x);
+        for (const part of ['.t', '.when', '.by', '.check']) {
+          check(inView(send + part), '스크롤 중 카드 정보 ' + part);
+        }
+        check(query(send).offsetWidth === width, '스크롤 중 카드 기간 유지');
+      }
+      const cover = '[data-id="cover"] ';
+      scroll(query(cover).getBoundingClientRect().right - query('.domains').getBoundingClientRect().right + panel.scrollLeft - 350);
+      check(inView(cover + '[data-away]'), '부 작업 보기 버튼');
+      click(cover + '[data-away]');
+      scroll(panel.scrollLeft);
+      check(inView('[data-id="confirm"] .t') && inView('[data-id="review"] .t'), '화면 밖 부 작업으로 이동');
+      scroll(0);
       click('[data-id="send"] .more');
       click('#quick [aria-label="선행 작업 연결"]');
       click('#quick input[value="cover"]');
       click('#quick .primary');
       check(linked() && saved().groups[1].todos[1].after.includes('cover'), '선행 작업 연결 및 저장');
       checkSpan('send', '2027-01-18', '2027-01-31');
-      check(query('.total span').textContent === '8개 중 2개 완료', '공동 작업 개수');
+      check(query('.total span').textContent === '10개 중 2개 완료', '공동 작업 개수');
       check(query(main + '.rest').textContent === '+1', '작업자 축약');
       click(main + '[aria-expanded]');
       check(!query(child + '.by'), '접기');
@@ -147,7 +175,12 @@ function exercise() {
 
 test('기간 표시와 조절, 분야 정렬, 선행 작업 연결, 공동 작업, 저장·복원', { skip: !chrome && 'CHROME_PATH 필요' }, () => {
   const data = example();
-  data.groups[1].todos.find(t => t.id === 'cover').end = '2027-01-17';
+  const cover = data.groups[1].todos.find(t => t.id === 'cover');
+  cover.end = '2027-01-17';
+  cover.subtasks = [
+    { id: 'confirm', title: '일정 확인', end: '2027-01-02', by: ['민지'] },
+    { id: 'review', title: '검토', end: '2027-01-02', by: ['준호'] }
+  ];
   const send = data.groups[1].todos.find(t => t.id === 'send');
   delete send.start;
   send.end = '2027-01-31';

@@ -275,6 +275,17 @@ dialog .danger{color:var(--sun)}
 .subtask::before{border-bottom:1.5px solid var(--line-branch);border-bottom-left-radius:7px}
 .subtask:not(:last-child)::before{border-radius:0}
 .subtask:not(:last-child)::after{top:50%;bottom:-1px}
+/* 카드 본체와 조절점은 날짜에 두고, 내용만 고정 열과 화면 오른쪽 사이로 좁힌다. */
+.stack>.cut{padding-inline:var(--cut-left) var(--cut-right);height:var(--full-height)}
+.stack>.subtask.cut{padding-inline:calc(10px + var(--cut-left)) calc(10px + var(--cut-right))}
+.cut .meta,.cut .by{flex-wrap:nowrap}
+.cut :is(.t,.note,.by span,.child-controls button){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cut .by,.cut .by span,.cut .child-controls button{min-width:0}
+.cut .by span{display:block}
+.cut .child-controls button:first-child{flex:none}
+.cut .rename{left:calc(var(--cut-left) + 7px);right:calc(var(--cut-right) + 7px)}
+.child-controls [data-away]{color:var(--today)}
+.done .child-controls [data-away]{color:inherit}
 .context>.in{opacity:.63}
 .subtask.draft{background:var(--panel);outline:1.5px solid var(--today);padding:6px;cursor:auto}
 .draft input{flex:1;min-width:72px;font:inherit;border:0;color:inherit;background:none;outline:none}
@@ -1078,7 +1089,7 @@ function card(t,parent=board,child=false){
   const c=child?e:el('in',e),top=child?e:el('top',c);
   fieldKey(top,t);
   const title=action(top,t.title,t.title+' 제목 수정',()=>renameTask(e,t));
-  title.className='t';title.title='제목 수정 · Enter로 저장';
+  title.className='t';title.title=t.title+' · 제목 수정 · Enter로 저장';
   const meta=child?e:el('meta',c);
   if(!child||t.end){
     const date=action(meta,child?md(num(t.end))+'까지':span([t],t.a,t.b),'날짜 변경',()=>changeDates(t,date));
@@ -1109,8 +1120,14 @@ function card(t,parent=board,child=false){
       const count=t.subtasks?.filter(s=>s.done).length??0;
       const open=!folded.has(t.id);
       const toggle=action(controls,(open?'⌄':'›')+' 부 작업  '+count+'/'+(t.subtasks?.length??0),'부 작업 '+(open?'접기':'펼치기'),()=>{
+        if(toggle.hasAttribute('data-away')){
+          e.parentElement.querySelector('.subtask')?.scrollIntoView({block:'nearest',inline:'start'});
+          return;
+        }
         if(open)folded.add(t.id);else folded.delete(t.id);
         draw();
+        if(!open)[...board.querySelectorAll('.stack')].find(s=>s.firstChild.dataset.id===t.id)
+          ?.querySelector('.subtask')?.scrollIntoView({block:'nearest',inline:'nearest'});
       });
       toggle.setAttribute('aria-expanded',open);
       action(controls,'＋ 부 작업 추가','부 작업 추가',()=>startChild(t));
@@ -1230,7 +1247,46 @@ todayButton.onclick=()=>{
   const day=dates.querySelector('.nowday');
   if(day)panel.scrollLeft=day.offsetLeft+day.offsetWidth/2-(panel.clientWidth-domains.offsetWidth)/2;
 };
-panel.addEventListener('scroll',()=>{updateControls();if(quick.matches(':popover-open'))closeQuick()},{passive:true});
+let fitContents=()=>{};
+function trackCards(){
+  // 레이아웃을 그릴 때만 좌표를 읽는다. 매 스크롤에는 바뀐 여백만 반영한다.
+  const rows=[...board.querySelectorAll('.stack>.todo,.stack>.draft')].map(el=>{
+    const left=el.parentElement.offsetLeft+el.offsetLeft;
+    const toggle=el.querySelector('[aria-expanded="true"]');
+    const children=toggle?[...el.parentElement.querySelectorAll('.todo.subtask')]:[];
+    const firstEnd=Math.min(...children.map(c=>el.parentElement.offsetLeft+c.offsetLeft+c.offsetWidth));
+    return {el,left,right:left+el.offsetWidth,height:el.offsetHeight,toggle,firstEnd,label:toggle?.textContent};
+  });
+  let last;
+  fitContents=()=>{
+    const start=panel.scrollLeft,end=start+panel.clientWidth-domains.offsetWidth;
+    if(start===last)return;
+    last=start;
+    for(const row of rows){
+      const {el,left,right,height,toggle,firstEnd,label}=row;
+      const limit=Math.max(0,right-left-(el.classList.contains('subtask')?164:126));
+      const l=Math.min(limit,Math.max(0,start-left));
+      const r=Math.min(limit-l,Math.max(0,right-end));
+      if(row.l===l&&row.r===r)continue;
+      row.l=l;row.r=r;
+      el.classList.toggle('cut',l+r>0);
+      if(l+r>0){
+        el.style.setProperty('--full-height',height+'px');
+        el.style.setProperty('--cut-left',l+'px');
+        el.style.setProperty('--cut-right',r+'px');
+      }
+      if(toggle&&toggle.hasAttribute('data-away')!==(firstEnd<=start)){
+        const away=firstEnd<=start;
+        toggle.toggleAttribute('data-away',away);
+        toggle.textContent=away?'← 부 작업 보기':label;
+        toggle.title=away?'화면 왼쪽의 부 작업으로 이동':'부 작업 접기';
+        toggle.setAttribute('aria-label',toggle.title);
+      }
+    }
+  };
+  fitContents();
+}
+panel.addEventListener('scroll',()=>{updateControls();fitContents();if(quick.matches(':popover-open'))closeQuick()},{passive:true});
 
 const icons=[
   [/회원|가입|사용자/,'M10 13a4 4 0 1 0 0-8a4 4 0 1 0 0 8M3 21v-2Q3 15 10 15T17 19v2M19 7v6M16 10h6'],
@@ -1411,7 +1467,7 @@ function draw(){
   document.querySelector('.total span').textContent=`${all.filter(shown).length}개 중 ${all.filter(t=>shown(t)&&t.done).length}개 완료`;
   const bar=document.querySelector('.total div');bar.replaceChildren();
   all.filter(shown).forEach(t=>paint(el(t.done?'f':'',bar,null,'i'),t.field));
-  panel.scrollLeft=left;panel.scrollTop=topOffset;updateControls();
+  panel.scrollLeft=left;panel.scrollTop=topOffset;updateControls();trackCards();
 }
 document.querySelector('h1').textContent=document.title=D.title;
 showFields();
