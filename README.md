@@ -4,7 +4,7 @@ Codex와 Claude Code에서 쓰는 개인 스킬 모음입니다.
 
 | 스킬 | 용도 | 버전 | 설치 명령 |
 | --- | --- | --- | --- |
-| [todo-map](skills/todo-map/README.md) | 담당자별 일정과 작업 순서를 차트로 정리 | [v1.3.2](skills/todo-map/CHANGELOG.md) | `make install skill=todo-map` |
+| [todo-map](skills/todo-map/README.md) | 담당자별 일정과 작업 순서를 차트로 정리 | [v1.4.0](skills/todo-map/CHANGELOG.md) | `make install skill=todo-map` |
 
 ## 설치
 
