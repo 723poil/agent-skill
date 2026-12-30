@@ -40,6 +40,19 @@ make versions skill="$skill"
 
 해당 스킬이나 메인 README에 커밋하지 않은 변경이 있거나 버전이 이전보다 높지 않으면 중단합니다. 커밋과 태그는 원격 저장소에 별도로 푸시합니다.
 
+## Todo 맵 배포 시 워크스페이스 갱신
+
+이 저장소에서 한 번만 워크스페이스 경로를 설정합니다. 경로는 로컬 Git 설정에만 저장됩니다.
+
+```sh
+git config --local todo-map.workspace "/워크스페이스/절대경로"
+make refresh-workspace
+```
+
+이후 `make release skill=todo-map`은 태그 생성 직전에 연결한 폴더에서 `make build`를 실행합니다. `TODO_SKILL`로 이번 릴리스의 스킬 디렉터리를 전달하므로 전역 설치본을 먼저 갱신할 필요가 없습니다. 별도의 `git push`나 다른 기기의 배포는 이 작업을 실행하지 않습니다.
+
+빌드가 실패하면 태그를 만들지 않습니다. 원인을 해결하고 같은 릴리스 명령을 다시 실행합니다. 페이지 갱신만 필요하면 `make refresh-workspace`를 사용합니다. 연결을 해제하려면 `git config --local --unset todo-map.workspace`를 실행합니다.
+
 ## 이전 버전 복구
 
 현재 변경을 먼저 커밋하고 복구할 태그와 차이를 확인합니다.
