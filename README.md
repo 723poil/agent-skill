@@ -4,7 +4,7 @@ Codex와 Claude Code에서 쓰는 개인 스킬 모음입니다.
 
 | 스킬 | 용도 | 버전 | 설치 명령 |
 | --- | --- | --- | --- |
-| [todo-map](skills/todo-map/README.md) | 담당자별 일정과 작업 순서를 차트로 정리 | [v1.4.1](skills/todo-map/CHANGELOG.md) | `npx skills add 723poil/agent-skill --skill todo-map -g` |
+| [todo-map](skills/todo-map/README.md) | 담당자별 일정과 작업 순서를 차트로 정리 | [v1.5.0](skills/todo-map/CHANGELOG.md) | `npx skills add 723poil/agent-skill --skill todo-map -g` |
 
 ## 설치
 
