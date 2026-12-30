@@ -111,6 +111,30 @@ function verifyDesign({ tokens, styles }, dark) {
   }
   equal(css(task + ' .when path').stroke, rgb('date-f1'), '분야별 달력');
   equal(css('.board marker path').stroke, rgb('line-link'), '기본 연결 화살표');
+  // 행 상자의 중심과 실제 글자의 중심은 다르므로 기준선에서 글리프 위아래를 잰다.
+  const context = document.createElement('canvas').getContext('2d');
+  const checkLabels = selector => {
+    for (const button of document.querySelectorAll(selector)) {
+      const label = button.querySelector('span');
+      if (!label) throw Error(button.textContent + ' 라벨 누락');
+      const style = getComputedStyle(label);
+      context.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
+      const metrics = context.measureText(label.firstChild.textContent);
+      const marker = document.createElement('i');
+      marker.style.display = 'inline-block';
+      label.append(marker);
+      const baseline = marker.getBoundingClientRect().top;
+      marker.remove();
+      const middle = baseline + (metrics.actualBoundingBoxDescent - metrics.actualBoundingBoxAscent) / 2;
+      const rect = button.getBoundingClientRect();
+      const offset = middle - (rect.top + rect.bottom) / 2;
+      if (Math.abs(offset) > 1) throw Error(label.textContent + ' 세로 중심 오차 ' + offset + 'px');
+    }
+  };
+  checkLabels('header .actions button, .toolbar button');
+  for (const button of document.querySelectorAll('header .actions button')) {
+    equal(button.offsetHeight, tokens['height-button'].value, button.id + ' 높이');
+  }
   const fields = document.querySelectorAll('.legend button');
   equal(fields.length, 7, '사용자 분야');
   for (let i = 0; i < 6; i++) {
@@ -120,6 +144,7 @@ function verifyDesign({ tokens, styles }, dark) {
   const gradient = css('[data-id="cover"]').backgroundImage;
   equal(gradient.includes(rgb('field-f1-bg')) && gradient.includes(rgb('field-f3-bg')), true, '여러 분야');
   document.querySelector('#export-image').click();
+  checkLabels('#image-export button');
   equal(css('#image-export strong path').stroke, rgb('action-primary'), '이미지 저장 모드');
   equal(css('#image-export .primary path').stroke, rgb('text-inverse'), 'PNG 다운로드');
   equal(css('.dates', '::before').backgroundColor, rgb('range-fill'), '기간 선택 배경');
@@ -139,7 +164,7 @@ function run(hash = '', profile = 'profile', flags = []) {
 
 test('라이트·다크 모드에서 토큰과 컴포넌트의 실제 스타일을 비교한다', { skip: !chrome && 'CHROME_PATH 필요' }, () => {
   const data = example();
-  data.fields.push('기획', '검수', '마케팅');
+  data.fields.push('기획', '검수', 'MLOps');
   for (const name of ['회원가입', '알림', '계정 설정', '검색']) data.groups.push({ name, todos: [] });
   data.groups[1].todos[0].field = ['집필', '제작'];
   const html = build(data);

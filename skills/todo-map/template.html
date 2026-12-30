@@ -194,7 +194,7 @@ button:focus-visible,.panel:focus-visible{outline:2px solid var(--color-action-p
 .total i{width:16px;height:7px;border-radius:9px;background:var(--full);opacity:.28}
 .total i.f{opacity:1}
 nav{gap:2px;min-height:var(--height-filter);padding:var(--space-4);border-radius:var(--radius-filter);background:var(--color-surface-track)}
-nav button{border-radius:99px;padding:6px 14px;color:var(--color-text-secondary);font:var(--type-filter);letter-spacing:var(--type-filter-tracking);overflow-wrap:anywhere}
+nav button{display:grid;place-items:center;min-height:calc(var(--height-filter) - 2 * var(--space-4));border-radius:99px;padding:6px 14px;color:var(--color-text-secondary);font:var(--type-filter);letter-spacing:var(--type-filter-tracking);overflow-wrap:anywhere}
 nav button:hover{color:var(--color-text-primary)}
 nav button[aria-pressed=true]{background:var(--color-filter-active);color:var(--color-text-primary)}
 nav small{margin-left:5px;font-size:var(--font-12);font-weight:500;color:var(--color-text-muted)}
@@ -268,8 +268,11 @@ nav small{margin-left:5px;font-size:var(--font-12);font-weight:500;color:var(--c
 .legend button{gap:6px;padding:6px 11px;min-width:62px;min-height:var(--height-field);background:var(--soft);border-radius:var(--radius-field)}
 .legend button::before{content:"";flex:none;width:var(--height-mark);height:var(--height-mark);border-radius:var(--radius-mark);background:var(--full)}
 .legend button span{min-width:0;overflow-wrap:anywhere}
-/* 한글의 시각적 중심을 색상 표시의 중심과 맞춘다. */
-.legend::before,.legend button span,#edit-fields span{position:relative;top:1px}
+/* 행간을 제외하고 대문자 윗선과 기준선 사이를 아이콘·색상 표시의 중앙에 맞춘다. */
+h1,.actions button>span,.total>span,.legend::before,.toolbar button>span{text-box:trim-both cap alphabetic}
+@supports not (text-box:trim-both cap alphabetic){
+  .actions button>span,.total>span,.legend::before,.toolbar button>span{position:relative;top:1px}
+}
 #edit-fields,dialog button,#quick button{flex:none;padding:var(--space-8) var(--space-12);border:var(--stroke-divider) solid var(--color-line-default);background:var(--color-surface-panel);border-radius:var(--radius-field);font-weight:var(--weight-600)}
 #edit-fields{min-width:73px;min-height:var(--height-compact);font:var(--type-manage);letter-spacing:var(--type-manage-tracking);padding:6px 10px}
 #edit-fields:hover,dialog button:hover{background:var(--color-surface-muted)}
@@ -283,7 +286,7 @@ dialog footer p{margin-right:auto}
 dialog .primary,#quick .primary{background:var(--color-button-primary);color:var(--color-text-inverse);border:0;padding-inline:var(--space-20)}
 dialog .primary:hover{background:var(--color-button-primary);filter:brightness(.95)}
 .actions{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-8)}
-.actions button,.empty-add{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:var(--height-button);border:var(--stroke-divider) solid var(--color-line-default);background:var(--color-button-secondary);font:var(--type-action);letter-spacing:var(--type-action-tracking);padding:7px var(--space-12);border-radius:var(--radius-button)}
+.actions button,.empty-add{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:var(--height-button);border:var(--stroke-divider) solid var(--color-line-default);background:var(--color-button-secondary);font:var(--type-action);letter-spacing:var(--type-action-tracking);padding:6px var(--space-12);border-radius:var(--radius-button)}
 .actions button:hover,.empty-add:hover{background:var(--color-surface-muted)}
 .actions .primary,.actions .primary:hover{background:var(--color-button-primary);color:var(--color-text-inverse);border-color:transparent}
 .actions .total{margin-right:var(--space-12)}
@@ -516,18 +519,18 @@ svg[data-icon]{display:block;flex:none;pointer-events:none}
 <body>
 <main>
 <header><div class="page-title"><img class="page-icon" alt=""><h1></h1></div><div class="actions"><div class="total"><span></span><div></div></div>
-  <button type="button" id="export-image" aria-controls="image-export">이미지 저장</button>
-  <button type="button" id="export-map" title="현재 일정표를 JSON 파일로 저장">파일로 저장</button>
-  <button type="button" id="edit-domains">도메인 관리</button>
-  <button type="button" class="primary" id="new-task">일정 추가</button>
+  <button type="button" id="export-image" aria-controls="image-export"><span>이미지 저장</span></button>
+  <button type="button" id="export-map" title="현재 일정표를 JSON 파일로 저장"><span>파일로 저장</span></button>
+  <button type="button" id="edit-domains"><span>도메인 관리</span></button>
+  <button type="button" class="primary" id="new-task"><span>일정 추가</span></button>
 </div></header>
 <div class="toolbar"><nav aria-label="작업자 선택"></nav><div class="field-tools"><div class="legend"></div><button id="edit-fields" type="button"><span>분야 관리</span></button></div></div>
 <form id="image-export" aria-label="이미지 저장" hidden>
   <strong>이미지 저장 <small>날짜를 드래그하세요</small></strong>
   <output><span></span><small></small></output>
   <div class="actions">
-    <button type="button" id="all-days">전체 기간</button>
-    <button type="button" class="cancel">취소</button>
+    <button type="button" id="all-days"><span>전체 기간</span></button>
+    <button type="button" class="cancel"><span>취소</span></button>
     <button type="submit" class="primary"><span>PNG 저장</span></button>
   </div>
   <div class="dialog-error" role="alert" hidden></div>
@@ -856,8 +859,9 @@ const before=t=>[...new Set((t.after||[]).flatMap(id=>{const q=all.find(o=>o.id=
 function filters(){
   const nav=document.querySelector('nav');nav.replaceChildren();
   [null,...everyone()].forEach(name=>{
-    const b=el('',nav,name||'전체','button');b.type='button';b.setAttribute('aria-pressed',who===name);
-    el('',b,all.filter(t=>!name||t.by.includes(name)).length,'small');
+    const b=el('',nav,null,'button');b.type='button';b.setAttribute('aria-pressed',who===name);
+    const label=el('',b,name||'전체','span');
+    el('',label,all.filter(t=>!name||t.by.includes(name)).length,'small');
     b.onclick=()=>{who=name;folded.clear();filters();draw();[...nav.children].find(c=>c.getAttribute('aria-pressed')==='true').focus()};
   });
 }
