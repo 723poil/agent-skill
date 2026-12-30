@@ -70,6 +70,15 @@ function verifyDesign({ tokens, styles }, dark) {
     if (actual !== expected) throw Error(name + ' ' + actual + ' ≠ ' + expected);
   };
   equal(matchMedia('(prefers-color-scheme: dark)').matches, dark, '테마');
+  const panel = document.querySelector('.panel');
+  const padding = parseFloat(css('main').paddingLeft);
+  equal(panel.offsetWidth, document.documentElement.clientWidth - 2 * padding, '차트가 화면 너비를 채움');
+  if (panel.scrollWidth === panel.clientWidth) {
+    const days = document.querySelectorAll('.dates .day');
+    const last = days[days.length - 1];
+    equal(last.offsetLeft + last.offsetWidth + days[0].offsetLeft,
+      document.querySelector('.dates').offsetWidth, '날짜 열이 차트 너비를 채움');
+  }
   for (const [id, token] of Object.entries(tokens)) {
     const value = root.getPropertyValue('--' + id).trim();
     const expected = token.alias ? root.getPropertyValue('--' + token.alias).trim()
@@ -152,10 +161,10 @@ function verifyDesign({ tokens, styles }, dark) {
   document.querySelector('#image-export .cancel').click();
 }
 
-function run(hash = '', profile = 'profile', flags = []) {
+function run(hash = '', profile = 'profile', flags = [], width = 1280) {
   const dom = execFileSync(chrome, [
     '--headless=new', '--disable-gpu', '--no-first-run', '--disable-background-networking',
-    '--user-data-dir=' + join(tmp, profile), '--virtual-time-budget=120000', '--window-size=1280,720',
+    '--user-data-dir=' + join(tmp, profile), '--virtual-time-budget=120000', '--window-size=' + width + ',720',
     ...flags, '--dump-dom', pathToFileURL(output).href + hash
   ], { encoding: 'utf8', timeout: 30000, stdio: 'pipe', maxBuffer: 8 << 20 });
   assert.equal(dom.match(/data-test="([^"]*)"/)?.[1], 'passed');
@@ -179,7 +188,7 @@ test('라이트·다크 모드에서 토큰과 컴포넌트의 실제 스타일�
     });
   </script></body>`;
   writeFileSync(output, html.replace('</body>', () => verify));
-  run('#light', 'light', ['--force-light-mode']);
+  run('#light', 'light', ['--force-light-mode'], 1920);
   run('#dark', 'dark', ['--force-dark-mode']);
 });
 
