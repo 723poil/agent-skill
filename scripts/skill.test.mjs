@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -56,6 +56,126 @@ function todoRepo(t) {
     release: () => run('make', 'release', 'skill=todo-map')
   };
 }
+
+// 임시 HOME에 설치된 Forma로 실제 배포 명령을 실행한다. 개인 문서에는 접근하지 않는다.
+function formaRepo(t) {
+  const { git, src } = todoRepo(t);
+  const cwd = join(src, '../..');
+  const home = mkdtempSync(join(tmpdir(), 'forma home '));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const runtime = join(home, '.agents/skills');
+  mkdirSync(join(runtime, 'forma-local'), { recursive: true });
+  writeFileSync(join(runtime, 'forma-local/SKILL.md'), '');
+  const files = ['tokens.json', 'icons.json', 'template.html'];
+  for (const path of [...files, 'scripts/sync-tokens.mjs', 'scripts/icons.mjs', 'scripts/forma.mjs']) {
+    copyFileSync(new URL('../skills/todo-map/' + path, import.meta.url), join(src, path));
+  }
+  const read = path => readFileSync(join(src, path), 'utf8');
+  const { tokens, styles } = JSON.parse(read('tokens.json'));
+  const board = { id: 'td-type', children: [] };
+  for (const [sharedStyle, style] of Object.entries(styles)) {
+    const { font, tracking, leading, ...library } = style;
+    styles[sharedStyle] = library;
+    board.children.push({ type: 'text', sharedStyle, font, tracking, leading, text: 'PRIVATE_SAMPLE' });
+  }
+  const components = {};
+  for (const [id, i] of Object.entries(JSON.parse(read('icons.json')))) {
+    const [w, h] = i.scale ?? [1, 1];
+    components[id] = { tree: {
+      w: i.size, h: i.size, fill: i.background ? '#fff' : 'none', radius: i.radius,
+      bindings: { background: i.background },
+      children: [{
+        type: 'path', w, h, x: i.x, y: i.y, stroke: i.fill ? 'none' : '#fff', strokeWidth: i.width,
+        bindings: { background: i.fill, stroke: i.stroke },
+        vector: { d: i.d, w: 1, h: 1, cap: 'round', join: 'round', rule: 'nonzero' }
+      }]
+    } };
+  }
+  const fixture = {
+    tools: { commands: ['list', 'tokens', 'components', 'get'] },
+    list: { revision: 'r1', pages: [{ id: 'todo-design-system', layers: [{ id: 'td-type' }] }] },
+    tokens: { initialized: true, revision: 'r1', tokens, styles },
+    components: { initialized: true, revision: 'r1', components }, get: board
+  };
+  const cli = join(runtime, 'forma');
+  writeFileSync(cli, `#!/usr/bin/env node
+    const [cmd, arg] = process.argv.slice(2);
+    if (process.env.FORMA_PROJECT !== 'fixture' || process.env.FORMA_COPY || (cmd === 'get' && arg !== 'td-type')) process.exit(2);
+    console.log(JSON.stringify(require('./fixture.json')[cmd]));
+  `);
+  chmodSync(cli, 0o755);
+  git('add', 'skills');
+  git('commit', '-qm', 'design');
+  git('config', '--local', 'todo-map.formaProject', 'fixture');
+  const run = (command = 'release') => {
+    writeFileSync(join(runtime, 'fixture.json'), JSON.stringify(fixture));
+    return execFileSync('make', [command, 'skill=todo-map'], {
+      cwd, stdio: 'pipe', encoding: 'utf8',
+      env: { ...process.env, HOME: home, FORMA_PROJECT: 'other', FORMA_COPY: 'other' }
+    });
+  };
+  return { fixture, git, run, read, cwd, src };
+}
+
+test('릴리스 태그와 워크스페이스에 같은 포르마 토큰, 글자 스타일, 아이콘을 반영한다', t => {
+  const { fixture, git, run, read, cwd } = formaRepo(t);
+  const workspace = mkdtempSync(join(tmpdir(), 'release workspace '));
+  t.after(() => rmSync(workspace, { recursive: true, force: true }));
+  git('config', '--local', 'todo-map.workspace', workspace);
+  writeFileSync(join(workspace, 'Makefile'), 'build:\n\t@cp "$$TODO_SKILL/template.html" index.html\n');
+  fixture.tokens.tokens['color-action-primary'].value = '#135790';
+  fixture.tokens.tokens['color-action-primary'].dark = '#ABCDEF';
+  fixture.tokens.tokens['color-calendar-edge'].value = '#EEEEEE';
+  fixture.tokens.tokens['radius-task'].value = 19;
+  fixture.get.children.find(n => n.sharedStyle === 'type-card').tracking = -0.68;
+  fixture.components.components['icon-add'].tree.children[0].vector.d = 'M1 5 H9 M5 1 V9';
+  writeFileSync(join(cwd, 'other.txt'), 'unrelated');
+  git('add', 'other.txt');
+  run();
+  const tag = 'todo-map/v1.1.0:skills/todo-map/';
+  const html = git('show', tag + 'template.html');
+  assert.equal(readFileSync(join(workspace, 'index.html'), 'utf8').trim(), html);
+  for (const value of ['#135790', '#ABCDEF', '--radius-task:19px', '--type-card-tracking:-0.68px', 'M1 5 H9 M5 1 V9']) {
+    assert.ok(html.includes(value), value);
+  }
+  for (const file of ['tokens.json', 'icons.json', 'template.html']) {
+    assert.equal(git('show', tag + file), read(file).trim());
+    assert.doesNotMatch(read(file), /PRIVATE_SAMPLE/);
+  }
+  assert.equal(JSON.parse(read('tokens.json')).tokens['color-calendar-edge'].value, undefined);
+  assert.equal(git('diff', '--cached', '--name-only'), 'other.txt');
+});
+
+test('포르마 조회 중 변경, 필수 항목 누락, 잘못된 아이콘은 파일이나 태그를 남기지 않는다', t => {
+  const { fixture, git, run } = formaRepo(t);
+  const head = git('rev-parse', 'HEAD');
+  fixture.components.revision = 'r2';
+  assert.throws(() => run(), /리비전|변경/);
+  fixture.components.revision = 'r1';
+  const tokens = fixture.tokens.tokens;
+  const radius = tokens['radius-task'];
+  delete tokens['radius-task'];
+  assert.throws(() => run(), /radius-task/);
+  tokens['radius-task'] = radius;
+  tokens['radius-task'].value = 22;
+  fixture.components.components['icon-add'].tree.children[0].vector.d = '<script>';
+  assert.throws(() => run(), /오류|Assertion|아이콘/);
+  assert.equal(git('status', '--porcelain'), '');
+  assert.equal(git('rev-parse', 'HEAD'), head);
+  assert.equal(git('tag', '--list', 'todo-map/v*'), '');
+});
+
+test('포르마 값이 같으면 디자인 커밋을 생략하고 수동 동기화는 로컬 작업을 보호한다', t => {
+  const { git, src, run, read } = formaRepo(t);
+  const head = git('rev-parse', 'HEAD');
+  run();
+  assert.equal(git('rev-list', '--count', head + '..HEAD'), '1');
+  assert.equal(git('diff', '--name-only', head, 'HEAD'), 'README.md');
+  const edited = read('template.html') + '\n<!-- local -->\n';
+  writeFileSync(join(src, 'template.html'), edited);
+  assert.throws(() => run('sync-forma'), /커밋하지 않은 변경/);
+  assert.equal(read('template.html'), edited);
+});
 
 test('Todo 맵 릴리스는 로컬에 연결된 워크스페이스에 배포할 스킬 경로를 전달한다', t => {
   const { git, src, release, run } = todoRepo(t);

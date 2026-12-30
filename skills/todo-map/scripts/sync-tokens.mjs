@@ -5,7 +5,18 @@ import { extractIcons, renderIcons } from './icons.mjs';
 
 const source = new URL('../tokens.json', import.meta.url);
 const target = new URL('../template.html', import.meta.url);
-const { tokens, styles } = JSON.parse(readFileSync(source, 'utf8'));
+const iconSource = new URL('../icons.json', import.meta.url);
+const saved = readFileSync(source, 'utf8'), savedIcons = readFileSync(iconSource, 'utf8');
+const before = readFileSync(target, 'utf8');
+const previous = JSON.parse(saved);
+const project = process.argv.indexOf('--forma-project');
+const from = process.argv.indexOf('--from-forma');
+assert(project < 0 || from < 0, '포르마 입력을 하나만 지정하세요.');
+const live = project < 0 ? null
+  : (await import('./forma.mjs')).readForma(process.argv[project + 1], previous);
+const { tokens, styles } = live ?? previous;
+const icons = live?.icons ?? (from < 0 ? JSON.parse(savedIcons)
+  : extractIcons(JSON.parse(readFileSync(process.argv[from + 1], 'utf8'))));
 const light = [], dark = [];
 const units = { size: 'px', measure: 'px', space: 'px', radius: 'px', stroke: 'px', text: 'px', weight: '' };
 
@@ -41,7 +52,6 @@ for (const [id, { props, font, leading, tracking }] of Object.entries(styles)) {
   light.push(`--${id}:${weight} ${size}/${leading} "${font}",var(--fallback);`,
     `--${id}-tracking:${tracking}px;`);
 }
-const before = readFileSync(target, 'utf8');
 const block = /\/\* tokens:start \*\/[\s\S]*?\/\* tokens:end \*\//;
 assert.match(before, block);
 const css = `/* tokens:start */
@@ -55,10 +65,6 @@ const css = `/* tokens:start */
   }
 }
 /* tokens:end */`;
-const iconSource = new URL('../icons.json', import.meta.url);
-const from = process.argv.indexOf('--from-forma');
-const icons = from < 0 ? JSON.parse(readFileSync(iconSource, 'utf8'))
-  : extractIcons(JSON.parse(readFileSync(process.argv[from + 1], 'utf8')));
 const { favicon, sheet } = renderIcons(icons, tokens);
 const iconBlock = /<template id="todo-icons">[\s\S]*?<\/template>/;
 const iconLink = /<link rel="icon" [^>]+>/;
@@ -67,12 +73,33 @@ assert.match(before, iconLink);
 const after = before.replace(block, () => css)
   .replace(iconBlock, () => `<template id="todo-icons">\n${sheet}\n</template>`)
   .replace(iconLink, () => `<link rel="icon" type="image/svg+xml" sizes="any" href="${favicon}">`);
+function rows(items, indent, spaced = false) {
+  return Object.entries(items).map(([id, item]) => {
+    // 기존 파일처럼 항목 하나를 한 줄에 유지한다.
+    const value = spaced ? JSON.stringify(item, null, 2).replace(/,\n */g, ', ').replace(/\n */g, '')
+      : JSON.stringify(item);
+    return ' '.repeat(indent) + JSON.stringify(id) + ': ' + value;
+  }).join(',\n');
+}
+const changes = [];
+if (live) {
+  const json = `{\n  "tokens": {\n${rows(tokens, 4, true)}\n  },\n  "styles": {\n${rows(styles, 4, true)}\n  }\n}\n`;
+  if (json !== saved) changes.push([source, json]);
+  console.log(`Forma · 토큰 ${Object.keys(tokens).length}개, 글자 스타일 ${Object.keys(styles).length}개, 아이콘 ${Object.keys(icons).length}개`);
+}
+if (live || from >= 0) {
+  const json = `{\n${rows(icons, 2)}\n}\n`;
+  if (json !== savedIcons) changes.push([iconSource, json]);
+}
+if (before !== after) changes.push([target, after]);
 if (process.argv.includes('--check')) {
-  assert(before === after, '토큰이나 아이콘 변경 후 node scripts/sync-tokens.mjs를 실행하세요.');
+  assert(!changes.length, '토큰이나 아이콘 원본과 템플릿을 동기화하세요.');
 } else {
-  if (from >= 0) {
-    const rows = Object.entries(icons).map(([id, icon]) => `  "${id}": ${JSON.stringify(icon)}`);
-    writeFileSync(iconSource, '{\n' + rows.join(',\n') + '\n}\n');
+  // 모든 토큰 참조와 SVG 검증을 마친 뒤에만 기록한다.
+  if (live) {
+    for (const [file, original] of [[source, saved], [iconSource, savedIcons], [target, before]]) {
+      assert(readFileSync(file, 'utf8') === original, '조회 중 로컬 파일이 변경되었습니다. 다시 확인하세요.');
+    }
   }
-  if (before !== after) writeFileSync(target, after);
+  for (const [file, content] of changes) writeFileSync(file, content);
 }

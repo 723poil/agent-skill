@@ -58,9 +58,11 @@ PNG 생성과 브라우저 테스트에는 Chrome 또는 Edge가 필요합니다
 
 ## 디자인 토큰과 아이콘 관리
 
-포르마의 **Todo · 디자인 시스템**에서 가져온 [tokens.json](tokens.json)에 색상, 치수, 간격, 글자 스타일을 모았습니다. 포르마에서 변경한 값은 이 파일에도 반영해야 합니다. 색상은 `value`와 `dark`로 나누며, 다른 토큰을 참조할 때는 `alias`를 사용합니다.
+포르마의 **디자인 시스템**에서 가져온 [tokens.json](tokens.json)에 색상, 치수, 간격, 글자 스타일을 모았습니다. 색상은 `value`와 `dark`로 나누며, 다른 토큰을 참조할 때는 `alias`를 사용합니다.
 
-[icons.json](icons.json)은 앱 로고와 기능 아이콘의 프레임, 경로, 선 두께, 색상 토큰을 담습니다. 포르마에서 아이콘을 바꾼 경우 해당 문서의 `forma components` 결과를 저장소 밖에 JSON으로 저장하고 아래 명령으로 아이콘을 가져옵니다. 전체 문서나 컴포넌트 조회 파일은 커밋하지 않습니다.
+[icons.json](icons.json)은 앱 로고와 기능 아이콘의 프레임, 경로, 선 두께, 색상 토큰을 담습니다. [포르마를 연결한 저장소](../../docs/maintenance.md#todo-맵-배포-시-포르마-동기화)에서는 `make release skill=todo-map`이 토큰과 아이콘을 자동으로 가져옵니다. 동기화만 하려면 `make sync-forma`를 실행합니다.
+
+아이콘만 수동으로 가져올 때는 해당 문서의 `forma components` 결과를 저장소 밖에 JSON으로 저장하고 아래 명령을 실행합니다. 전체 문서나 컴포넌트 조회 파일은 커밋하지 않습니다.
 
 ```sh
 node skills/todo-map/scripts/sync-tokens.mjs --from-forma /경로/components.json

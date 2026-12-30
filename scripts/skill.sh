@@ -29,6 +29,22 @@ validate() {
   fi
 }
 
+design_files=(skills/todo-map/{tokens.json,icons.json,template.html})
+sync_forma() {
+  local project
+  [[ "$name" == todo-map ]] || fail "todo-map에서만 사용할 수 있습니다."
+  if project=$(git config --local --get todo-map.formaProject); then
+    [[ -n "$project" ]] || fail "todo-map.formaProject에 프로젝트 ID를 지정하세요."
+  else
+    [[ $? == 1 && "$command" == release ]] && return 0
+    fail "이 저장소의 todo-map.formaProject 설정을 확인하세요."
+  fi
+  [[ -z "$(git status --porcelain -- "${design_files[@]}")" ]] ||
+    fail "토큰, 아이콘 또는 템플릿에 커밋하지 않은 변경이 있습니다."
+  node "$src/scripts/sync-tokens.mjs" --forma-project "$project"
+  forma_synced=true
+}
+
 # 설치된 사본은 릴리스 시점에 이전 버전일 수 있다.
 refresh_workspace() {
   local workspace
@@ -102,6 +118,7 @@ case "$command" in
     done
     ;;
   validate) validate ;;
+  sync-forma) sync_forma ;;
   refresh-workspace)
     [[ "$name" == todo-map ]] || fail "todo-map에서만 사용할 수 있습니다."
     refresh_workspace
@@ -123,7 +140,15 @@ case "$command" in
     fi
     notes=$(awk '/^## / {if (++n==2) exit; next} n==1 && (NF || started) {print; started=1}' "$log")
     [[ -n "$notes" ]] || fail "변경 내역을 적어 주세요."
+    forma_synced=false
+    if [[ "$name" == todo-map ]]; then
+      [[ -z "$(git status --porcelain -- README.md)" ]] || fail "메인 README.md의 변경을 먼저 커밋하세요."
+      sync_forma
+    fi
     validate
+    if [[ "$forma_synced" == true ]] && ! git diff --quiet -- "${design_files[@]}"; then
+      git commit --only -m "chore(todo-map): v${version} 포르마 토큰과 아이콘 동기화" -- "${design_files[@]}"
+    fi
     update_readme_version "$version"
     if [[ "$name" == todo-map ]]; then refresh_workspace; fi
     git tag -a "$tag" -m "$notes" HEAD
