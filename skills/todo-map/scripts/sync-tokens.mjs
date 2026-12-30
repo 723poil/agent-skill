@@ -1,6 +1,7 @@
 // 포르마 토큰을 독립 실행형 HTML 안에 넣는다. 배포 검사에서는 파일을 쓰지 않는다.
 import { readFileSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { extractIcons, renderIcons } from './icons.mjs';
 
 const source = new URL('../tokens.json', import.meta.url);
 const target = new URL('../template.html', import.meta.url);
@@ -54,10 +55,24 @@ const css = `/* tokens:start */
   }
 }
 /* tokens:end */`;
+const iconSource = new URL('../icons.json', import.meta.url);
+const from = process.argv.indexOf('--from-forma');
+const icons = from < 0 ? JSON.parse(readFileSync(iconSource, 'utf8'))
+  : extractIcons(JSON.parse(readFileSync(process.argv[from + 1], 'utf8')));
+const { favicon, sheet } = renderIcons(icons, tokens);
+const iconBlock = /<template id="todo-icons">[\s\S]*?<\/template>/;
+const iconLink = /<link rel="icon" [^>]+>/;
+assert.match(before, iconBlock);
+assert.match(before, iconLink);
 const after = before.replace(block, () => css)
-  .replace(/(<link rel="icon" .*?fill=%22%23)[a-f0-9]{6}/i, (_, prefix) => prefix + tokens['color-action-primary'].value.slice(1));
+  .replace(iconBlock, () => `<template id="todo-icons">\n${sheet}\n</template>`)
+  .replace(iconLink, () => `<link rel="icon" type="image/svg+xml" sizes="any" href="${favicon}">`);
 if (process.argv.includes('--check')) {
-  assert.equal(before === after, true, 'tokens.json 변경 후 node scripts/sync-tokens.mjs를 실행하세요.');
-} else if (before !== after) {
-  writeFileSync(target, after);
+  assert(before === after, '토큰이나 아이콘 변경 후 node scripts/sync-tokens.mjs를 실행하세요.');
+} else {
+  if (from >= 0) {
+    const rows = Object.entries(icons).map(([id, icon]) => `  "${id}": ${JSON.stringify(icon)}`);
+    writeFileSync(iconSource, '{\n' + rows.join(',\n') + '\n}\n');
+  }
+  if (before !== after) writeFileSync(target, after);
 }

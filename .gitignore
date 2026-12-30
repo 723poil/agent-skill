@@ -15,6 +15,7 @@ node_modules/
 /skills/todo-map/**/*.png
 !/skills/todo-map/template.html
 !/skills/todo-map/tokens.json
+!/skills/todo-map/icons.json
 !/skills/todo-map/examples/todo-map.json
 !/skills/todo-map/examples/publishing.json
 *.bundle

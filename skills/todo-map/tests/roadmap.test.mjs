@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { renderIcons } from '../scripts/icons.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const tmp = mkdtempSync(join(tmpdir(), 'todo-map-test-'));
@@ -42,6 +43,16 @@ const chrome = [
 ].find(path => path && existsSync(path));
 
 const design = JSON.parse(readFileSync(join(root, 'tokens.json'), 'utf8'));
+const icons = JSON.parse(readFileSync(join(root, 'icons.json'), 'utf8'));
+test('포르마 로고와 아이콘이 외부 참조 없이 HTML에 포함된다', () => {
+  const html = build(example());
+  const { favicon, sheet } = renderIcons(icons, design.tokens);
+  assert.ok(html.includes(favicon) && html.includes(sheet));
+  assert.equal(Object.keys(icons).filter(id => id.startsWith('icon-')).length, 26);
+  assert.throws(() => renderIcons({}, design.tokens), /누락된 아이콘/);
+  assert.throws(() => renderIcons({ ...icons, 'icon-add': { ...icons['icon-add'], d: '<script>' } }, design.tokens));
+});
+
 test('배포 템플릿에 포르마 토큰과 글자 스타일이 동기화되어 있다', () => {
   execFileSync(process.execPath, [join(root, 'scripts/sync-tokens.mjs'), '--check']);
   const html = build(example());
@@ -93,6 +104,13 @@ function verifyDesign({ tokens, styles }, dark) {
   equal(css('[data-id="illustrations"]').borderTopColor, rgb('task-art-border'), '부 작업 테두리');
   equal(css('.day.sat').backgroundColor, rgb('calendar-sat-bg'), '토요일');
   equal(css('.day.sun').backgroundColor, rgb('calendar-sun-bg'), '일요일');
+  equal(css('#new-task path').stroke, rgb('text-inverse'), '추가 아이콘');
+  equal(css('.zone svg path').stroke, rgb('text-muted'), '도메인 폴더');
+  for (const name of ['signup', 'bell', 'sliders', 'search']) {
+    equal(css('.zone [data-icon="icon-' + name + '"] path').stroke, rgb('text-primary'), name);
+  }
+  equal(css(task + ' .when path').stroke, rgb('date-f1'), '분야별 달력');
+  equal(css('.board marker path').stroke, rgb('line-link'), '기본 연결 화살표');
   const fields = document.querySelectorAll('.legend button');
   equal(fields.length, 7, '사용자 분야');
   for (let i = 0; i < 6; i++) {
@@ -102,6 +120,8 @@ function verifyDesign({ tokens, styles }, dark) {
   const gradient = css('[data-id="cover"]').backgroundImage;
   equal(gradient.includes(rgb('field-f1-bg')) && gradient.includes(rgb('field-f3-bg')), true, '여러 분야');
   document.querySelector('#export-image').click();
+  equal(css('#image-export strong path').stroke, rgb('action-primary'), '이미지 저장 모드');
+  equal(css('#image-export .primary path').stroke, rgb('text-inverse'), 'PNG 다운로드');
   equal(css('.dates', '::before').backgroundColor, rgb('range-fill'), '기간 선택 배경');
   equal(css('.range-grip').height, tokens['height-grip'].value + 'px', '기간 조절점');
   document.querySelector('#image-export .cancel').click();
@@ -120,6 +140,7 @@ function run(hash = '', profile = 'profile', flags = []) {
 test('라이트·다크 모드에서 토큰과 컴포넌트의 실제 스타일을 비교한다', { skip: !chrome && 'CHROME_PATH 필요' }, () => {
   const data = example();
   data.fields.push('기획', '검수', '마케팅');
+  for (const name of ['회원가입', '알림', '계정 설정', '검색']) data.groups.push({ name, todos: [] });
   data.groups[1].todos[0].field = ['집필', '제작'];
   const html = build(data);
   const verify = `<script>
@@ -171,18 +192,22 @@ async function exercise() {
     const icon = query('.page-icon');
     const favicon = query('link[rel=icon]');
     check(icon.complete && icon.naturalWidth && icon.src === favicon.href, '제목과 탭의 페이지 아이콘');
+    check(/data-icon="logo-(34|64)"/.test(decodeURIComponent(icon.currentSrc)), '제목용 로고 선택');
     const mark = new DOMParser().parseFromString(decodeURIComponent(favicon.href.split(',')[1]), 'image/svg+xml');
     const shape = document.importNode(mark.documentElement, true);
     document.body.append(shape);
-    const tick = shape.querySelector('path').getBBox();
-    check(tick.x + tick.width / 2 === 16 && tick.y + tick.height / 2 === 16, '페이지 체크 중앙 정렬');
+    const centered = svg => {
+      const path = svg.querySelector('path').getBoundingClientRect(), frame = svg.getBoundingClientRect();
+      return Math.abs(path.left + path.right - frame.left - frame.right) < 0.2 &&
+        Math.abs(path.top + path.bottom - frame.top - frame.bottom) < 0.2;
+    };
+    check(shape.viewBox.baseVal.width === 16 && centered(shape), '탭 로고 체크 중앙 정렬');
     shape.remove();
-    for (const path of document.querySelectorAll('.zone svg path,.check path,.controls path,.button-icon path')) {
-      if (!path.getClientRects().length) continue;
-      const box = path.getBBox(), view = path.ownerSVGElement.viewBox.baseVal;
-      check(Math.abs(box.x + box.width / 2 - view.width / 2) < 0.01 &&
-        Math.abs(box.y + box.height / 2 - view.height / 2) < 0.01, '아이콘 중앙 정렬 ' + path.getAttribute('d'));
+    for (const svg of document.querySelectorAll('svg[data-icon]')) {
+      if (!svg.getClientRects().length) continue;
+      check(centered(svg), '아이콘 중앙 정렬 ' + svg.dataset.icon);
     }
+    check(getComputedStyle(query('.board marker path')).fill !== 'none', '긴 일정의 채운 연결 화살표');
     checkSpan('cover', '2026-12-30', '2027-01-17');
     checkSpan('proof', '2027-01-04', '2027-01-04');
     check(query('[data-id="send"] .when').textContent === '1/31까지', '마감 문구');
@@ -232,6 +257,8 @@ async function exercise() {
       check(inView('[data-id="confirm"] .t') && inView('[data-id="review"] .t'), '화면 밖 부 작업으로 이동');
       scroll(0);
       click('[data-id="send"] .more');
+      check(query('.inline-editor [data-icon="icon-edit"]') && query('.inline-editor [data-icon="icon-enter"]') &&
+        query('.choose [data-icon="icon-dropdown"]'), '편집 행 아이콘');
       check(!query('dialog[open]') && inView('.inline-editor'), '차트 상세 수정');
       click('.inline-editor .deps');
       click('#quick input[value="cover"]');
@@ -294,6 +321,7 @@ async function exercise() {
       check(pickRange(null, '2027-01-01', '.range-grip.end').length === 4, '종료점을 바로 다음 날로 조절');
       pickRange('2026-12-31', '2026-12-31');
       const oneDay = imageChart(num('2026-12-31'), num('2026-12-31')).body;
+      check(oneDay.querySelector('.when svg path') && oneDay.querySelector('.zone svg path'), 'PNG용 차트 벡터');
       check(oneDay.querySelectorAll('.day').length === 1 && oneDay.querySelectorAll('.todo').length === 7,
         '기간에 걸친 작업, 숨은 작업자, 접힌 부 작업 포함');
       check(oneDay.querySelectorAll(main + '.by span').length === 3 && oneDay.querySelectorAll('.done').length === 1,
@@ -335,6 +363,9 @@ async function exercise() {
       check(JSON.stringify(saved()) === beforeExport, '저장 데이터 유지');
       click('nav button');
       click(child + '.by');
+      const selectedCheck = query('#quick input:checked + [data-icon="icon-check"]');
+      check(selectedCheck && (matchMedia('(forced-colors:active)').matches || selectedCheck.getBoundingClientRect().width === 16),
+        '선택된 작업자의 체크 아이콘');
       click('#quick input[value="준호"]');
       click('#quick .primary');
       check(parent().subtasks[1].by.length === 3, '여러 작업자 추가');

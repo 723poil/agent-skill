@@ -56,11 +56,17 @@ node --test skills/todo-map/tests/roadmap.test.mjs
 
 PNG 생성과 브라우저 테스트에는 Chrome 또는 Edge가 필요합니다. 브라우저를 찾지 못하면 `CHROME_PATH`에 실행 파일 경로를 지정하세요.
 
-## 디자인 토큰 관리
+## 디자인 토큰과 아이콘 관리
 
 포르마의 **Todo · 디자인 시스템**에서 가져온 [tokens.json](tokens.json)에 색상, 치수, 간격, 글자 스타일을 모았습니다. 포르마에서 변경한 값은 이 파일에도 반영해야 합니다. 색상은 `value`와 `dark`로 나누며, 다른 토큰을 참조할 때는 `alias`를 사용합니다.
 
-저장소 루트에서 아래 명령을 실행하고 토큰 파일과 갱신된 템플릿을 함께 커밋합니다.
+[icons.json](icons.json)은 앱 로고와 기능 아이콘의 프레임, 경로, 선 두께, 색상 토큰을 담습니다. 포르마에서 아이콘을 바꾼 경우 해당 문서의 `forma components` 결과를 저장소 밖에 JSON으로 저장하고 아래 명령으로 아이콘을 가져옵니다. 전체 문서나 컴포넌트 조회 파일은 커밋하지 않습니다.
+
+```sh
+node skills/todo-map/scripts/sync-tokens.mjs --from-forma /경로/components.json
+```
+
+토큰이나 아이콘 파일을 직접 수정한 경우 저장소 루트에서 아래 명령을 실행합니다. 변경한 원본과 갱신된 템플릿을 함께 커밋합니다.
 
 ```sh
 node skills/todo-map/scripts/sync-tokens.mjs

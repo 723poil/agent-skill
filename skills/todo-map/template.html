@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Todo 맵</title>
-<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%2210%22%20fill=%22%23554BD8%22/%3E%3Cpath%20d=%22M8%2016%2013.5%2021.5%2024%2010.5%22%20fill=%22none%22%20stroke=%22white%22%20stroke-width=%223.6%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20data-icon%3D%22logo-16%22%20aria-hidden%3D%22true%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cstyle%3E%40media(prefers-color-scheme%3Adark)%7Brect%7Bfill%3A%23B7B1FF%7Dpath%7Bstroke%3A%23141821%7D%7D%3C%2Fstyle%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20rx%3D%225%22%20fill%3D%22%23554BD8%22%2F%3E%3Cpath%20d%3D%22M0%202.75%20L2.75%205.5%20L8%200%22%20transform%3D%22translate(4%205.25)%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <!-- 이 데이터만 바뀐다. 형식은 SKILL.md 참고 -->
 <script type="application/json" id="data">
 {"id":"empty","title":"Todo 맵","from":"2026-01-05","fields":[],"groups":[]}
@@ -210,7 +210,7 @@ nav small{margin-left:5px;font-size:var(--font-12);font-weight:500;color:var(--c
 .board{position:relative;isolation:isolate}
 .controls:not([hidden]){display:flex;gap:5px}
 .controls button{display:grid;place-items:center;min-width:30px;height:28px;background:var(--color-surface-muted);border-radius:8px;font-size:var(--font-12);font-weight:var(--weight-600)}
-.controls svg{width:16px;height:16px;stroke-linecap:round;stroke-linejoin:round}
+.controls svg{display:block}
 .controls button:disabled{opacity:.35;cursor:default}
 .controls button:hover:enabled{background:var(--color-line-default)}
 .day,.day-bg{position:absolute;top:0;bottom:0}
@@ -225,7 +225,7 @@ nav small{margin-left:5px;font-size:var(--font-12);font-weight:500;color:var(--c
 .month span{position:sticky;left:calc(var(--rail) + 12px)}
 .zone{display:flex;align-items:center;gap:10px;padding:var(--space-12) 14px;border-bottom:var(--stroke-divider) solid var(--color-line-default)}
 .zone:last-child{border-bottom:none}
-.zone>svg{width:36px;height:36px;flex:none;padding:7px;border-radius:11px;background:var(--color-surface-muted)}
+.zone>svg{width:36px;height:36px;flex:none;padding:6px;border-radius:11px;background:var(--color-surface-muted)}
 .zone h2{font:var(--type-domain);letter-spacing:var(--type-domain-tracking);margin:0;word-break:keep-all;overflow-wrap:anywhere}
 .zone small{display:flex;align-items:center;gap:5px;flex-wrap:wrap;color:var(--color-text-muted);font-size:var(--font-11-5);margin-top:var(--space-4)}
 .zone em{font-style:normal;font-weight:var(--weight-600)}
@@ -245,7 +245,7 @@ nav small{margin-left:5px;font-size:var(--font-12);font-weight:500;color:var(--c
 .t{padding:0;text-align:left;font:var(--type-card);letter-spacing:var(--type-card-tracking);min-width:0;word-break:keep-all;overflow-wrap:anywhere}
 .check{order:1;flex:none;width:var(--height-check);height:var(--height-check);padding:0;border-radius:50%;border:0;background:color-mix(in srgb,var(--color-surface-panel) 55%,transparent);box-shadow:inset 0 0 0 var(--stroke-focus) color-mix(in srgb,var(--d) 60%,var(--color-surface-panel));cursor:pointer;display:grid;place-items:center}
 .check:focus-visible{outline:2px solid var(--color-text-primary);outline-offset:2px}
-.check svg{width:10px;height:10px;stroke:var(--d);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.check svg{--icon-color:var(--d);opacity:0}
 .check:hover svg{opacity:.45}.done .check{background:var(--color-surface-panel);box-shadow:none}.done .check svg{opacity:1}
 .meta{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);flex-wrap:wrap;margin-top:var(--space-8)}
 .when{display:flex;align-items:center;gap:var(--space-4);white-space:nowrap;font:var(--type-date);letter-spacing:var(--type-date-tracking);color:var(--date,color-mix(in srgb,var(--c) 45%,var(--color-text-muted)));padding:0;min-height:var(--height-owner)}
@@ -288,7 +288,7 @@ dialog .primary:hover{background:var(--color-button-primary);filter:brightness(.
 .actions .primary,.actions .primary:hover{background:var(--color-button-primary);color:var(--color-text-inverse);border-color:transparent}
 .actions .total{margin-right:var(--space-12)}
 .actions .total div{max-width:168px}
-.actions svg{width:16px;height:16px}
+.actions svg{display:block}
 .todo:focus-visible,.todo:focus-within{outline:2px solid var(--color-action-primary);outline-offset:2px}
 .zone{position:relative}
 .zone .quick-add{position:absolute;inset:6px 6px auto auto;border-radius:7px;font-size:var(--font-16);background:var(--color-surface-muted);opacity:0}
@@ -304,7 +304,7 @@ dialog .danger{color:var(--color-calendar-sun)}
 .dialog-error{color:var(--color-calendar-sun)}
 .spacer{flex:1}
 .group-row,.group-new,.transfer{display:flex;gap:var(--space-8);align-items:center}
-.group-row button{padding:6px 9px}
+.group-row button{padding:6px 9px;--icon-color:currentColor}
 .group-row button:disabled{opacity:.35;cursor:default}
 .group-row small{white-space:nowrap;color:var(--color-text-muted);min-width:52px;text-align:right}
 .group-new button{color:var(--color-action-primary)}
@@ -345,7 +345,7 @@ dialog .danger{color:var(--color-calendar-sun)}
 .inline-editor input[type=date]{width:125px;font-size:var(--font-11-5);padding:0 5px}
 .inline-editor button:hover{border-color:var(--color-action-primary)}
 .inline-editor .choose{text-overflow:ellipsis;overflow:hidden;white-space:nowrap;position:relative;text-align:left;padding-right:23px}
-.choose::after{content:'';position:absolute;right:10px;top:10px;width:5px;height:5px;border:solid var(--color-text-muted);border-width:0 var(--stroke-focus) var(--stroke-focus) 0;transform:rotate(45deg)}
+.choose svg{position:absolute;right:5px;top:50%;transform:translateY(-50%)}
 .inline-editor .field{width:80px;background:var(--soft);border-color:transparent;color:color-mix(in srgb,var(--c) 60%,var(--color-text-primary))}
 .inline-editor .people{width:135px}
 .inline-editor .cancel{margin-left:auto;width:60px}
@@ -363,8 +363,15 @@ dialog .danger{color:var(--color-calendar-sun)}
 .day-add,.zone .quick-add{display:grid;place-items:center;width:28px;height:28px;padding:0;color:var(--color-action-primary)}
 .day-add{position:absolute;z-index:2;background:var(--color-surface-panel);border-radius:10px;border:var(--stroke-divider) dashed var(--color-action-primary);transform:translate(-50%,-50%)}
 .day-add:hover{background:var(--color-button-primary);color:var(--color-text-inverse)}
-.button-icon{width:14px;height:14px;display:block;flex:none;pointer-events:none}
-.group-new button,#quick button:has(.button-icon){display:inline-flex;align-items:center;justify-content:center;gap:var(--space-4)}
+svg[data-icon]{display:block;flex:none;pointer-events:none}
+.day-add,.quick-add,.empty-add,.group-new button,#quick button,.child-controls button,.when,.more{--icon-color:currentColor}
+.cut .when svg{display:none}
+.inline-editor .primary,.inline-editor .add-child{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-4)}
+.inline-editor .add-child{--icon-color:currentColor}
+.inline-editor .title-input{position:relative;display:flex;align-items:center;flex:1 0 158px}
+.inline-editor .title-input svg{position:absolute;left:9px}
+.inline-editor .title-input input[name=title]{width:100%;padding-left:31px;flex:1}
+.group-new button,#quick button:has(svg[data-icon]){display:inline-flex;align-items:center;justify-content:center;gap:var(--space-4)}
 .day-add[data-busy]::before{content:"";position:absolute;height:1px;width:var(--line-width);background:var(--color-action-primary);pointer-events:none;mask:linear-gradient(to right,black calc(50% - 14px),transparent calc(50% - 14px) calc(50% + 14px),black calc(50% + 14px))}
 .day-add[data-busy]::after{pointer-events:none;content:"같은 날짜에 추가";position:absolute;left:calc(50% + var(--line-width)/2 + 4px);white-space:nowrap;font-size:var(--font-11);font-weight:var(--weight-650);background:var(--color-surface-panel);color:var(--color-action-primary);padding:2px var(--space-4);border-radius:6px}
 .day-add.flip::after{left:auto;right:calc(50% + var(--line-width)/2 + 4px)}
@@ -384,7 +391,14 @@ dialog .danger{color:var(--color-calendar-sun)}
 #quick .pick-list label{display:flex;align-items:center;gap:9px;min-height:32px;padding:6px 9px;border-radius:7px;font-size:var(--font-13);overflow-wrap:anywhere;cursor:pointer}
 #quick .pick-list label:hover{background:var(--color-surface-muted)}
 #quick .pick-list label:has(:checked){background:var(--color-action-checked);color:var(--color-action-primary)}
-#quick input[type=checkbox]{width:15px;height:15px;flex:none;margin:0;accent-color:var(--color-action-primary)}
+#quick input[type=checkbox]{width:16px;height:16px;flex:none;margin:0;accent-color:var(--choice,var(--color-action-primary))}
+#quick input[type=checkbox]+svg{display:none}
+@media(forced-colors:none){
+  #quick .pick-list label{position:relative}
+  #quick input[type=checkbox]{appearance:none;border:var(--stroke-divider) solid var(--color-line-link);border-radius:4px}
+  #quick input[type=checkbox]:checked{background:var(--choice,var(--color-action-primary));border-color:transparent}
+  #quick input[type=checkbox]:checked+svg{display:block;position:absolute;left:9px;top:calc(50% - 8px)}
+}
 #quick footer{display:flex;justify-content:space-between;align-items:center;gap:var(--space-4);padding-top:9px;border-top:var(--stroke-divider) solid var(--color-line-default)}
 #quick button{border:0;padding:7px 9px;font-size:var(--font-12)}
 #quick button:hover:not(.primary){background:var(--color-surface-muted)}
@@ -403,7 +417,7 @@ dialog .danger{color:var(--color-calendar-sun)}
 .field-key:hover{outline:var(--stroke-divider) solid var(--c)}
 .done:not(.subtask) .field-key::before{background:var(--color-surface-panel)}
 .field-key.blank::before{background:none;outline:var(--stroke-divider) dashed var(--color-text-muted)}
-.todo .more{display:grid;place-items:center;padding:0;width:18px;height:18px;opacity:0;border-radius:6px}
+.todo .more{color:var(--date,var(--color-text-muted));display:grid;place-items:center;padding:0;width:18px;height:18px;opacity:0;border-radius:6px}
 .todo:is(:hover,:focus-within,.selected) .more{opacity:1}
 .more:hover{background:var(--color-surface-panel);color:var(--color-text-primary)}
 .by span.rest{color:var(--color-action-primary)}
@@ -423,7 +437,7 @@ dialog .danger{color:var(--color-calendar-sun)}
 .subtask .check{width:16px;height:16px;margin-left:var(--space-4)}
 .subtask.done .t{color:var(--color-task-done);text-decoration:line-through}
 .subtask.done .check{background:var(--d)}
-.subtask.done .check svg{stroke:var(--color-surface-panel)}
+.subtask.done .check svg{--icon-color:var(--color-text-inverse)}
 .subtask::before,.subtask:not(:last-child)::after{content:"";position:absolute;pointer-events:none;left:calc(9px - var(--space-indent) - var(--indent,0px));top:calc(-1 * var(--space-8) - 2 * var(--stroke-divider));bottom:50%;width:calc(var(--space-indent) - 10px + var(--indent,0px));border-left:var(--stroke-focus) solid var(--color-line-branch)}
 .subtask{position:relative;cursor:grab}
 .subtask::before{border-bottom:var(--stroke-focus) solid var(--color-line-branch);border-bottom-left-radius:7px}
@@ -459,7 +473,7 @@ dialog .danger{color:var(--color-calendar-sun)}
 .selecting :is(header .actions,.toolbar,.child-controls button+button,.quick-add,.empty-add),.selecting~#notice{display:none}
 #image-export{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;padding:18px;margin-bottom:var(--space-16);background:var(--color-surface-panel);border-radius:17px}
 #image-export strong,#image-export output{display:flex;align-items:center;gap:14px;font-size:17px;letter-spacing:-.025em}
-#image-export strong svg{width:42px;height:42px;padding:var(--space-12);border-radius:12px;color:var(--color-action-primary);background:var(--color-range-fill)}
+#image-export strong svg{width:42px;height:42px;padding:11px;border-radius:12px;color:var(--color-action-primary);background:var(--color-range-fill)}
 #image-export small{font-size:var(--font-13);font-weight:500;color:var(--color-text-muted)}
 #image-export output{font-weight:var(--weight-700);flex-wrap:wrap}
 #image-export output small{padding:7px 15px;background:var(--color-range-fill);color:var(--color-action-primary);font-weight:var(--weight-650);border-radius:20px}
@@ -522,9 +536,9 @@ dialog .danger{color:var(--color-calendar-sun)}
   <div class="map">
     <div class="corner">업무 도메인
       <div class="controls" hidden>
-        <button id="prev" aria-label="이전 날짜"><svg viewBox="0 0 16 16"><path d="M10.5 3 5.5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
+        <button id="prev" aria-label="이전 날짜"></button>
         <button id="today" aria-label="오늘로 이동">오늘</button>
-        <button id="next" aria-label="다음 날짜"><svg viewBox="0 0 16 16"><path d="M5.5 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
+        <button id="next" aria-label="다음 날짜"></button>
       </div>
     </div>
     <div class="dates"></div>
@@ -534,6 +548,37 @@ dialog .danger{color:var(--color-calendar-sun)}
 </div>
 </main>
 <div id="quick" popover role="dialog"><form></form></div>
+<template id="todo-icons">
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="todo-logo" aria-hidden="true" width="28" height="28" viewBox="0 0 28 28"><style>@media(prefers-color-scheme:dark){rect{fill:#B7B1FF}path{stroke:#141821}}</style><rect width="28" height="28" rx="8.75" fill="#554BD8"/><path d="M0 4.8125 L4.8125 9.625 L14 0" transform="translate(7 9.1875)" fill="none" stroke="#FFFFFF" stroke-width="3.15" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="logo-34" aria-hidden="true" width="34" height="34" viewBox="0 0 34 34"><style>@media(prefers-color-scheme:dark){rect{fill:#B7B1FF}path{stroke:#141821}}</style><rect width="34" height="34" rx="10.625" fill="#554BD8"/><path d="M0 5.84375 L5.84375 11.6875 L17 0" transform="translate(8.5 11.15625)" fill="none" stroke="#FFFFFF" stroke-width="3.825" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="logo-64" aria-hidden="true" width="64" height="64" viewBox="0 0 64 64"><style>@media(prefers-color-scheme:dark){rect{fill:#B7B1FF}path{stroke:#141821}}</style><rect width="64" height="64" rx="20" fill="#554BD8"/><path d="M0 11 L11 22 L32 0" transform="translate(16 21)" fill="none" stroke="#FFFFFF" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="icon-folder" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M0 0 H6 L9 3 H18 V14 H0 Z" transform="translate(3 5)" fill="none" stroke="var(--icon-color,var(--color-text-muted))" stroke-width="var(--stroke-focus)" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="icon-signup" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M10 13a4 4 0 1 0 0-8a4 4 0 1 0 0 8M3 21v-2Q3 15 10 15T17 19v2M19 7v6M16 10h6" transform="translate(1 1) scale(0.9166666666666666 0.9166666666666666)" fill="none" stroke="var(--icon-color,var(--color-text-primary))" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="icon-bell" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 14 0v4l2 4H3l2-4ZM10 21Q12 23 14 21" transform="translate(1 1) scale(0.9166666666666666 0.9166666666666666)" fill="none" stroke="var(--icon-color,var(--color-text-primary))" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="icon-sliders" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M3 7h5M13 7h8M3 17h9M17 17h4M13 7a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0M17 17a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0" transform="translate(1 1) scale(0.9166666666666666 0.9166666666666666)" fill="none" stroke="var(--icon-color,var(--color-text-primary))" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="icon-search" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0a7 7 0 1 1 14 0M15 15L22 22" transform="translate(1 1) scale(0.9166666666666666 0.9166666666666666)" fill="none" stroke="var(--icon-color,var(--color-text-primary))" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="icon-calendar-f0" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M1 1.5L9 1.5L10 2.5L10 9.5L9 10.5L1 10.5L0 9.5L0 2.5zM0 4.5L10 4.5M2.5 0L2.5 2.7M7.5 0L7.5 2.7" transform="translate(3 2.75)" fill="none" stroke="var(--icon-color,var(--color-date-f0))" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="icon-calendar-f1" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M1 1.5L9 1.5L10 2.5L10 9.5L9 10.5L1 10.5L0 9.5L0 2.5zM0 4.5L10 4.5M2.5 0L2.5 2.7M7.5 0L7.5 2.7" transform="translate(3 2.75)" fill="none" stroke="var(--icon-color,var(--color-date-f1))" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="icon-calendar-f2" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M1 1.5L9 1.5L10 2.5L10 9.5L9 10.5L1 10.5L0 9.5L0 2.5zM0 4.5L10 4.5M2.5 0L2.5 2.7M7.5 0L7.5 2.7" transform="translate(3 2.75)" fill="none" stroke="var(--icon-color,var(--color-date-f2))" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="icon-next" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M0 0 L6 4 L0 8" transform="translate(5 4)" fill="none" stroke="var(--icon-color,var(--color-line-link))" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="icon-arrow" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M0 0L9 5L0 10z" transform="translate(3.5 3)" fill="var(--icon-color,var(--color-line-link))"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="icon-add" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M0 5 H10 M5 0 V10" transform="translate(3 3)" fill="none" stroke="var(--icon-color,var(--color-text-inverse))" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="icon-insert" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M0 6 H12 M6 0 V12" transform="translate(2 2)" fill="none" stroke="var(--icon-color,var(--color-action-primary))" stroke-width="var(--stroke-wire)" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="icon-sub" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M0 4.5 H9 M4.5 0 V9" transform="translate(3.5 3.5)" fill="none" stroke="var(--icon-color,var(--color-task-count))" stroke-width="var(--stroke-focus)" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="icon-enter" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M11 0 V7 H1 M5 3 L1 7 L5 11" transform="translate(2 2)" fill="none" stroke="var(--icon-color,var(--color-text-inverse))" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="icon-check" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M0 3L3 6L9 0" transform="translate(3.5 5)" fill="none" stroke="var(--icon-color,var(--color-text-inverse))" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="icon-done" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M0 3 L3 6 L9 0" transform="translate(3.5 5)" fill="none" stroke="var(--icon-color,var(--color-field-f0))" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="icon-edit" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M1 8 L8.5 0.5 Q9.5 -0.3 10.5 0.7 L11.3 1.5 Q12.3 2.5 11.5 3.5 L4 11 L0.5 11.5 Z M7.5 1.5 L10.5 4.5" transform="translate(2 2)" fill="none" stroke="var(--icon-color,var(--color-text-primary))" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="icon-more" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M0 0h.1 M5 0h.1 M10 0h.1" transform="translate(3 8)" fill="none" stroke="var(--icon-color,var(--color-date-f1))" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="icon-prev-day" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M5 0L0 5L5 10" transform="translate(5.5 3)" fill="none" stroke="var(--icon-color,var(--color-text-muted))" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="icon-next-day" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M0 0L5 5L0 10" transform="translate(5.5 3)" fill="none" stroke="var(--icon-color,var(--color-text-primary))" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="icon-collapse" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M0 0 L4.5 5 L9 0" transform="translate(3.5 5.5)" fill="none" stroke="var(--icon-color,var(--color-task-count))" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="icon-expand" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M0 0 L5 4.5 L0 9" transform="translate(5.5 3.5)" fill="none" stroke="var(--icon-color,var(--color-task-count))" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="icon-dropdown" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M0 0L3.5 4L7 0" transform="translate(4.5 6)" fill="none" stroke="var(--icon-color,var(--color-text-muted))" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="icon-image" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M2 0 H14 Q16 0 16 2 V12 Q16 14 14 14 H2 Q0 14 0 12 V2 Q0 0 2 0 Z M0 11 L5 6 L10 11 L13 8 L16 11 M11.5 3.7 h.2" transform="translate(2 3)" fill="none" stroke="var(--icon-color,var(--color-text-primary))" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="icon-photo" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M2 0 H14 Q16 0 16 2 V12 Q16 14 14 14 H2 Q0 14 0 12 V2 Q0 0 2 0 Z M0 11 L5 6 L10 11 L13 8 L16 11 M11.5 3.7 h.2" transform="translate(1 2)" fill="none" stroke="var(--icon-color,var(--color-action-primary))" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="icon-download" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M7 0 V9 M3 5 L7 9 L11 5 M0 10 V13 H14 V10" transform="translate(3 3)" fill="none" stroke="var(--icon-color,var(--color-text-inverse))" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</template>
 <template id="task-row">
   <form class="inline-editor" autocomplete="off">
     <div class="edit-line">
@@ -590,7 +635,23 @@ dialog .danger{color:var(--color-calendar-sun)}
 </dialog>
 
 <script>
-document.querySelector('.page-icon').src=document.querySelector('link[rel="icon"]').href;
+// 템플릿에서 복제한 SVG는 내보낸 PNG에도 외부 참조 없이 남는다.
+const artwork=document.querySelector('#todo-icons').content;
+function icon(name){
+  return artwork.querySelector('[data-icon="icon-'+name+'"]').cloneNode(true);
+}
+function buttonIcon(button,name){
+  button.prepend(icon(name));
+  return button;
+}
+function plus(button){return buttonIcon(button,'insert')}
+const pageIcon=document.querySelector('.page-icon');
+const logoUrl=id=>'data:image/svg+xml,'+encodeURIComponent(artwork.querySelector('[data-icon="'+id+'"]').outerHTML);
+const logoId=pageIcon.offsetWidth===28?'todo-logo':'logo-34';
+pageIcon.srcset=logoUrl(logoId)+' 1x, '+logoUrl('logo-64')+' 2x';
+pageIcon.src=document.querySelector('link[rel="icon"]').href;
+buttonIcon(document.querySelector('#prev'),'prev-day');
+buttonIcon(document.querySelector('#next'),'next-day');
 const source=document.getElementById('data').textContent;
 const DAY=864e5,NS='http://www.w3.org/2000/svg';
 const num=s=>Date.parse(s+'T00:00:00Z')/DAY,dt=n=>new Date(n*DAY),dow=n=>dt(n).getUTCDay();
@@ -809,11 +870,11 @@ function message(dialog,text=''){
 }
 for(const close of document.querySelectorAll('[data-close]'))close.onclick=()=>close.closest('dialog').close();
 document.querySelector('#export-map').onclick=()=>download(new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'}),D.id+'.json');
-plus(document.querySelector('#new-task')).onclick=()=>addTask();
+buttonIcon(document.querySelector('#new-task'),'add').onclick=()=>addTask();
 function option(parent,text,value,checked){
   const label=el('',parent,null,'label'),box=el('',label,null,'input');
   box.type='checkbox';box.value=value;box.checked=checked;
-  label.append(text);
+  label.append(icon('check'),text);
   return label;
 }
 const isoDate=day=>dt(day).toISOString().slice(0,10);
@@ -895,6 +956,7 @@ function openRow({group,task,parent,day,insertAfter,focus='title'}){
     field.textContent=draft.field.join(', ')||'분야';field.title=field.textContent;paint(field,draft.field);
     deps.textContent=(draft.after??[]).map(id=>byId.get(id).title).join(', ')||'선행 작업 선택';
     deps.title=deps.textContent;
+    for(const button of [people,field,deps])buttonIcon(button,'dropdown');
   }
   labels();
   state.update=(key,values)=>{state.dirty=true;draft[key]=values;labels()};
@@ -919,6 +981,13 @@ function openRow({group,task,parent,day,insertAfter,focus='title'}){
     editing=null;commitChanges('일정을 삭제했습니다.');
   };
   find('.primary').textContent=task?'저장':'추가';
+  buttonIcon(find('.primary'),'enter');
+  buttonIcon(find('.add-child'),'sub');
+  if(task){
+    const title=input('title'),wrapper=document.createElement('div');
+    wrapper.className='title-input';
+    title.replaceWith(wrapper);wrapper.append(icon('edit'),title);
+  }
   find('.cancel').onclick=()=>{editing=null;draw()};
   form.oninput=()=>{state.dirty=true;message(form);confirm.hidden=true};
   form.onkeydown=e=>{
@@ -1025,8 +1094,10 @@ function renderDomains(){
       groupDraft.splice(i,1);groupDraft.splice(i+delta,0,g);renderDomains();
       groupList.children[i+delta].querySelector('input').focus();
     }
-    buttonIcon(action(row,'','위로 이동',()=>move(-1)),'M7 12V2 M3 6 7 2 11 6').disabled=i===0;
-    buttonIcon(action(row,'','아래로 이동',()=>move(1)),'M7 2V12 M3 8 7 12 11 8').disabled=i===groupDraft.length-1;
+    const up=buttonIcon(action(row,'','위로 이동',()=>move(-1)),'expand');
+    up.querySelector('svg').style.transform='rotate(-90deg)';
+    up.disabled=i===0;
+    buttonIcon(action(row,'','아래로 이동',()=>move(1)),'collapse').disabled=i===groupDraft.length-1;
     function remove(){
       groupDraft.splice(i,1);message(groupDialog);renderDomains();
     }
@@ -1146,7 +1217,7 @@ function pick(task,anchor,key){
   const addOption=name=>{
     const row=option(list,name,name,selected.has(name));
     const input=row.firstChild;
-    if(!people)input.style.accentColor=fieldColor([...choices].indexOf(name));
+    if(!people)input.style.setProperty('--choice',fieldColor([...choices].indexOf(name)));
     input.onchange=()=>{if(input.checked)selected.add(name);else selected.delete(name);update()};
   };
   choices.forEach(addOption);update();
@@ -1211,12 +1282,16 @@ function card(t,parent=board,child=false){
   const dateLabel=child?span([original],original.start?num(original.start):parentTask.a,num(original.end??parentTask.end)):span([original],original.a,original.b);
   const date=action(meta,dateLabel,'날짜 변경',()=>editTask(t,'start'));
   date.className='when';
+  if(!child){
+    const index=FIELDS.indexOf(t.field[0]);
+    buttonIcon(date,'calendar-f'+(index>=0&&index<3?index:0));
+  }
   const more=action(meta,'',t.title+' 상세 수정',()=>editTask(t));more.className='more';
-  buttonIcon(more,'M2 7h0 M7 7h0 M12 7h0');
+  buttonIcon(more,'more');
   owners(meta,t);
   const q=action(top,'',t.title+' 완료',()=>{t.done=!t.done;persist('완료 상태를 변경했습니다.');draw()});
   q.className='check';q.setAttribute('role','checkbox');q.setAttribute('aria-checked',!!t.done);
-  q.innerHTML='<svg viewBox="0 0 12 12"><path d="M1.5 6 4.5 9 10.5 3"/></svg>';
+  buttonIcon(q,child?'check':'done');
   if(t.note){
     const note=action(c,t.note,'메모 수정',()=>editTask(t,'note'));
     note.className='note';
@@ -1246,8 +1321,8 @@ function card(t,parent=board,child=false){
         ?.querySelector('.subtask')?.scrollIntoView({block:'nearest',inline:'nearest'});
     });
     toggle.setAttribute('aria-expanded',open);
-    buttonIcon(toggle,open?'M2 4.5 7 9.5 12 4.5':'M4.5 2 9.5 7 4.5 12');
-    plus(action(controls,'부 작업 추가','부 작업 추가',()=>startChild(t)));
+    buttonIcon(toggle,open?'collapse':'expand');
+    buttonIcon(action(controls,'부 작업 추가','부 작업 추가',()=>startChild(t)),'sub');
   }
   return e;
 }
@@ -1412,7 +1487,7 @@ function trackCards(){
         const away=firstEnd<=start;
         toggle.toggleAttribute('data-away',away);
         toggle.textContent=away?'부 작업 보기':label;
-        buttonIcon(toggle,away?'M12 7H2M6 3 2 7 6 11':'M2 4.5 7 9.5 12 4.5');
+        buttonIcon(toggle,away?'prev-day':'collapse');
         toggle.title=away?'화면 왼쪽의 부 작업으로 이동':'부 작업 접기';
         toggle.setAttribute('aria-label',toggle.title);
       }
@@ -1422,24 +1497,12 @@ function trackCards(){
 }
 panel.addEventListener('scroll',()=>{updateControls();fitContents();if(quick.matches(':popover-open'))closeQuick()},{passive:true});
 
-const icons=[
-  [/회원|가입|사용자/,'M9 12a4 4 0 1 0 0-8a4 4 0 1 0 0 8M2 20v-2Q2 14 9 14T16 18v2M19 7v6M16 10h6'],
-  [/알림|푸시/,'M5 10a7 7 0 0 1 14 0v4l2 4H3l2-4ZM10 20Q12 22 14 20'],
-  [/설정/,'M3 7h5M13 7h8M3 17h9M17 17h4M13 7a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0M17 17a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0'],
-  [/검색/,'M17 10a7 7 0 1 1-14 0a7 7 0 1 1 14 0M15 15L21 21']
+const domainIcons=[
+  [/회원|가입|사용자/,'signup'],[/알림|푸시/,'bell'],[/설정/,'sliders'],[/검색/,'search']
 ];
-function buttonIcon(button,d){
-  const svg=document.createElementNS(NS,'svg'),path=document.createElementNS(NS,'path');
-  svg.setAttribute('viewBox','0 0 14 14');svg.setAttribute('aria-hidden','true');svg.classList.add('button-icon');
-  path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');
-  path.setAttribute('stroke-width','1.8');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');
-  svg.append(path);button.prepend(svg);return button;
-}
-function plus(button){return buttonIcon(button,'M2 7H12 M7 2V12')}
 function heading(z,list,domains,shown){
   const h=el('zone',domains);
-  const icon=icons.find(([pattern])=>pattern.test(z.s.name))?.[1]||'M3 5h7l2 3h9v11H3Z';
-  h.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+icon+'"/></svg>';
+  h.append(icon(domainIcons.find(([pattern])=>pattern.test(z.s.name))?.[1]||'folder'));
   const label=el('',h);
   el('',label,z.s.name,'h2');
   // 날짜와 무관한 추가 버튼은 고정 열에만 두어 날짜별 버튼과 분리한다.
@@ -1526,7 +1589,14 @@ function layoutChart(panel,groups,from,to,editing,showAll=false){
   const x=d=>Math.round(at[d-from]);
   drawCalendar(x,board,dates,from,to);
   const svg=document.createElementNS(NS,'svg');
-  svg.innerHTML=`<marker id="h" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 1.6 8.4 5 2 8.4Z" style="fill:var(--color-line-link);stroke:var(--color-line-link)" stroke-width="1.6" stroke-linejoin="round"/></marker>`;
+  // 긴 일정표는 채운 화살표로, 기본 일정표는 열린 화살표로 연결한다.
+  const head=icon(days>=15?'arrow':'next');
+  const marker=document.createElementNS(NS,'marker');
+  marker.id='h';
+  for(const [key,value] of Object.entries({viewBox:'0 0 16 16',refX:6,refY:8,markerWidth:16,markerHeight:16,markerUnits:'userSpaceOnUse',orient:'auto'})){
+    marker.setAttribute(key,value);
+  }
+  marker.append(head.querySelector('path'));svg.append(marker);
   board.append(svg);
   const box=Object.create(null),ports=[];
   let y=0;
@@ -1755,10 +1825,9 @@ async function imagePng({width,height,body}){
 
 const exportBar=document.querySelector('#image-export'),openExport=document.querySelector('#export-image');
 const savePng=exportBar.querySelector('.primary');
-const photoIcon='M2 1.5h10q1 0 1 1v9q0 1-1 1H2q-1 0-1-1v-9q0-1 1-1Z M1 10l4-4 3 3 2-2 3 3 M9.5 4.5h0';
-buttonIcon(openExport,photoIcon);
-buttonIcon(exportBar.querySelector('strong'),photoIcon);
-buttonIcon(savePng,'M7 1v8 M3.5 5.5 7 9l3.5-3.5 M1 9v4h12V9');
+buttonIcon(openExport,'image');
+buttonIcon(exportBar.querySelector('strong'),'photo');
+buttonIcon(savePng,'download');
 function setExportMode(active){
   closeQuick();
   const old=selection;
