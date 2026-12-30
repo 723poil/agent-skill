@@ -56,4 +56,17 @@ node --test skills/todo-map/tests/roadmap.test.mjs
 
 PNG 생성과 브라우저 테스트에는 Chrome 또는 Edge가 필요합니다. 브라우저를 찾지 못하면 `CHROME_PATH`에 실행 파일 경로를 지정하세요.
 
+## 디자인 토큰 관리
+
+포르마의 **Todo · 디자인 시스템**에서 가져온 [tokens.json](tokens.json)에 색상, 치수, 간격, 글자 스타일을 모았습니다. 포르마에서 변경한 값은 이 파일에도 반영해야 합니다. 색상은 `value`와 `dark`로 나누며, 다른 토큰을 참조할 때는 `alias`를 사용합니다.
+
+저장소 루트에서 아래 명령을 실행하고 토큰 파일과 갱신된 템플릿을 함께 커밋합니다.
+
+```sh
+node skills/todo-map/scripts/sync-tokens.mjs
+make validate skill=todo-map
+```
+
+분야 색상은 등록 순서대로 첫 여섯 개를 사용하며 일곱 번째부터 자동으로 생성합니다. 글꼴은 Inter를 우선하고 한글은 Pretendard와 시스템 글꼴을 차례로 사용합니다. 생성된 HTML은 외부 파일 없이 열립니다. 기존 일정표에 변경 사항을 적용하려면 최신 일정 JSON으로 다시 생성하세요.
+
 [전체 스킬](../../README.md) | [기본 예제](examples/todo-map.json) | [공동 작업 예제](examples/publishing.json) | [데이터 형식](SKILL.md#데이터-형식) | [변경 이력](CHANGELOG.md)

@@ -41,6 +41,102 @@ const chrome = [
   'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
 ].find(path => path && existsSync(path));
 
+const design = JSON.parse(readFileSync(join(root, 'tokens.json'), 'utf8'));
+test('배포 템플릿에 포르마 토큰과 글자 스타일이 동기화되어 있다', () => {
+  execFileSync(process.execPath, [join(root, 'scripts/sync-tokens.mjs'), '--check']);
+  const html = build(example());
+  for (const id of Object.keys(design.styles)) {
+    assert.ok(html.includes(`font:var(--${id})`), id);
+    assert.ok(html.includes(`letter-spacing:var(--${id}-tracking)`), id);
+  }
+});
+
+// 이 함수는 생성한 일정표 안에서 실행한다. 선언뿐 아니라 적용된 스타일도 확인한다.
+function verifyDesign({ tokens, styles }, dark) {
+  const root = getComputedStyle(document.documentElement);
+  const css = (selector, pseudo) => getComputedStyle(document.querySelector(selector), pseudo);
+  const equal = (actual, expected, name) => {
+    if (actual !== expected) throw Error(name + ' ' + actual + ' ≠ ' + expected);
+  };
+  equal(matchMedia('(prefers-color-scheme: dark)').matches, dark, '테마');
+  for (const [id, token] of Object.entries(tokens)) {
+    const value = root.getPropertyValue('--' + id).trim();
+    const expected = token.alias ? root.getPropertyValue('--' + token.alias).trim()
+      : token.type === 'color' ? (dark ? token.dark : token.value)
+      : token.value + (token.type === 'weight' ? '' : 'px');
+    equal(value, expected, id);
+  }
+  const targets = {
+    page: 'h1', domain: '.zone h2', card: '.top .t', day: '.day b', child: '.subtask .t',
+    action: '#new-task', field: '.legend button', filter: 'nav button', manage: '#edit-fields',
+    detail: '.child-controls button', date: '.when', owner: '.by span'
+  };
+  for (const [role, selector] of Object.entries(targets)) {
+    const { props, font, leading, tracking } = styles['type-' + role];
+    const actual = css(selector), size = tokens[props.fontSize].value;
+    equal(actual.fontSize, size + 'px', role);
+    equal(actual.fontWeight, String(tokens[props.weight].value), role);
+    equal(actual.fontFamily.startsWith(font), true, role);
+    equal(actual.letterSpacing, tracking ? tracking + 'px' : 'normal', role);
+    equal(Math.abs(parseFloat(actual.lineHeight) - leading * size) < 0.01, true, role);
+  }
+  const rgb = id => {
+    const hex = root.getPropertyValue('--color-' + id).trim();
+    return 'rgb(' + hex.slice(1).match(/../g).map(v => parseInt(v, 16)).join(', ') + ')';
+  };
+  const task = '[data-id="draft"]';
+  equal(css(task).borderRadius, tokens['radius-task'].value + 'px', '카드 반경');
+  equal(css('.subtask').marginLeft, tokens['space-indent'].value + 'px', '부 작업 들여쓰기');
+  equal(css(task).backgroundColor, rgb('field-f1-bg'), '주 작업');
+  equal(css(task + ' .when').color, rgb('date-f1'), '마감일');
+  equal(css('.subtask.done').backgroundColor, rgb('task-proof-bg'), '완료 부 작업');
+  equal(css('[data-id="illustrations"]').borderTopColor, rgb('task-art-border'), '부 작업 테두리');
+  equal(css('.day.sat').backgroundColor, rgb('calendar-sat-bg'), '토요일');
+  equal(css('.day.sun').backgroundColor, rgb('calendar-sun-bg'), '일요일');
+  const fields = document.querySelectorAll('.legend button');
+  equal(fields.length, 7, '사용자 분야');
+  for (let i = 0; i < 6; i++) {
+    equal(getComputedStyle(fields[i]).backgroundColor, rgb('field-f' + i + '-bg'), '분야 ' + i);
+  }
+  equal(getComputedStyle(fields[6]).backgroundColor !== 'rgba(0, 0, 0, 0)', true, '일곱 번째 분야');
+  const gradient = css('[data-id="cover"]').backgroundImage;
+  equal(gradient.includes(rgb('field-f1-bg')) && gradient.includes(rgb('field-f3-bg')), true, '여러 분야');
+  document.querySelector('#export-image').click();
+  equal(css('.dates', '::before').backgroundColor, rgb('range-fill'), '기간 선택 배경');
+  equal(css('.range-grip').height, tokens['height-grip'].value + 'px', '기간 조절점');
+  document.querySelector('#image-export .cancel').click();
+}
+
+function run(hash = '', profile = 'profile', flags = []) {
+  const dom = execFileSync(chrome, [
+    '--headless=new', '--disable-gpu', '--no-first-run', '--disable-background-networking',
+    '--user-data-dir=' + join(tmp, profile), '--virtual-time-budget=120000', '--window-size=1280,720',
+    ...flags, '--dump-dom', pathToFileURL(output).href + hash
+  ], { encoding: 'utf8', timeout: 30000, stdio: 'pipe', maxBuffer: 8 << 20 });
+  assert.equal(dom.match(/data-test="([^"]*)"/)?.[1], 'passed');
+  return dom;
+}
+
+test('라이트·다크 모드에서 토큰과 컴포넌트의 실제 스타일을 비교한다', { skip: !chrome && 'CHROME_PATH 필요' }, () => {
+  const data = example();
+  data.fields.push('기획', '검수', '마케팅');
+  data.groups[1].todos[0].field = ['집필', '제작'];
+  const html = build(data);
+  const verify = `<script>
+    document.fonts.ready.then(() => {
+      try {
+        (${verifyDesign})(${JSON.stringify(design).replaceAll('<', '\\u003c')}, location.hash === '#dark');
+        document.body.dataset.test = 'passed';
+      } catch (error) {
+        document.body.dataset.test = error.message;
+      }
+    });
+  </script></body>`;
+  writeFileSync(output, html.replace('</body>', () => verify));
+  run('#light', 'light', ['--force-light-mode']);
+  run('#dark', 'dark', ['--force-dark-mode']);
+});
+
 // 독립된 브라우저 프로필에서 생성한 HTML의 공개 컨트롤을 누른다.
 async function exercise() {
   const query = selector => document.querySelector(selector);
@@ -364,15 +460,6 @@ test('기간 표시와 조절, 분야 정렬, 선행 작업 연결, 공동 작�
   const html = build(data);
   writeFileSync(output, html.replace('</body>', () =>
     '<script>document.fonts.ready.then(() => setTimeout(' + exercise.toString() + ', 100))</script></body>'));
-  function run(hash = '') {
-    const dom = execFileSync(chrome, [
-      '--headless=new', '--disable-gpu', '--no-first-run', '--disable-background-networking',
-      '--user-data-dir=' + join(tmp, 'profile'), '--virtual-time-budget=120000', '--window-size=1280,720',
-      '--dump-dom', pathToFileURL(output).href + hash
-    ], { encoding: 'utf8', timeout: 30000, stdio: 'pipe', maxBuffer: 8 << 20 });
-    assert.equal(dom.match(/data-test="([^"]*)"/)?.[1], 'passed');
-    return dom;
-  }
   const dom = run();
   run('#reload');
   build(JSON.parse(decodeURIComponent(dom.match(/data-saved="([^"]+)"/)[1])));

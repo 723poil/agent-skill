@@ -24,6 +24,7 @@ validate() {
   grep -Fxq "name: $name" "$src/SKILL.md" || fail "SKILL.md의 name을 확인하세요."
   grep -Eq '^description: .+' "$src/SKILL.md" || fail "description이 필요합니다."
   if [[ "$name" == todo-map ]]; then
+    node "$src/scripts/sync-tokens.mjs" --check
     node "$src/scripts/build.mjs" "$src/examples/todo-map.json" -o .build/todo-map.html
   fi
 }
