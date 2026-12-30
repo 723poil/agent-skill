@@ -299,10 +299,12 @@ dialog .danger{color:var(--sun)}
 #image-export button{min-height:36px;padding-inline:18px;gap:9px}
 #image-export .dialog-error{flex-basis:100%}
 .selecting .dates{cursor:crosshair;touch-action:none;user-select:none}
-.selecting .dates::before{content:"";position:absolute;top:32px;bottom:0;left:var(--range-left);right:var(--range-right);border-radius:10px 10px 0 0;background:color-mix(in srgb,var(--today) 10%,var(--panel))}
+/* 주말 열 위로 선택 배경을 이어 그리고, 날짜와 조절점은 그 위에 둔다. */
+.selecting .dates::before{content:"";position:absolute;z-index:1;pointer-events:none;top:32px;bottom:0;left:var(--range-left);right:var(--range-right);border-radius:10px 10px 0 0;background:color-mix(in srgb,var(--today) 10%,var(--panel))}
+.selecting .day span,.selecting .month,.range-line{z-index:2}
 .selecting .day.outside{opacity:.33}
 .selecting .day.endpoint b{width:34px;border-radius:10px;background:var(--today);color:var(--panel)}
-.selecting .day.endpoint span{color:var(--today);font-weight:700}
+.selecting .day.endpoint span{color:var(--weekend,var(--today));font-weight:700}
 .range-line{position:absolute;left:var(--range-left);right:var(--range-right);bottom:-1px;height:3px;background:var(--today)}
 .range-grip{position:absolute;bottom:16px;width:24px;height:36px;padding:0;cursor:ew-resize;touch-action:none;display:grid;place-items:center}
 .range-grip.start{left:-12px}

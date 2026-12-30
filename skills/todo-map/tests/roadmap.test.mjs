@@ -168,6 +168,29 @@ async function exercise() {
         emit('pointerup', end);
         return [...timeline.querySelectorAll('.day:not(.outside)')].map(button => button.title);
       };
+      const weekend = ['2027-01-02', '2027-01-03'];
+      check(pickRange('2027-01-01', '2027-01-04').length === 4, '토·일 포함 기간 선택');
+      const band = getComputedStyle(timeline, '::before');
+      for (const [index, day] of weekend.entries()) {
+        const cell = timeline.querySelector('[title="' + day + '"]');
+        const label = cell.querySelector('span');
+        check(cell.matches(index ? '.sun' : '.sat') && !cell.matches('.outside,.endpoint'), '선택 중간의 주말');
+        check(Number(band.zIndex) > 0 && Number(getComputedStyle(label).zIndex) > Number(band.zIndex),
+          '주말 배경 위에 선택 범위와 날짜 표시');
+        if (!cell.matches('.nowday')) {
+          check(getComputedStyle(label).color === getComputedStyle(cell.querySelector('b')).color, '주말 요일과 날짜 색상');
+        }
+      }
+      check(pickRange(...weekend).join() === weekend.join(), '토요일부터 일요일까지 선택');
+      const endpoints = [...timeline.querySelectorAll('.endpoint')];
+      check(endpoints.length === 2 && getComputedStyle(endpoints[0].querySelector('span')).color !==
+        getComputedStyle(endpoints[1].querySelector('span')).color, '양끝의 토요일과 일요일 색상 구분');
+      for (const cell of endpoints) {
+        check(getComputedStyle(cell.querySelector('b')).backgroundColor !== 'rgba(0, 0, 0, 0)', '주말 선택 양끝 강조');
+      }
+      const weekendImage = imageChart(...weekend.map(day => num(day))).body;
+      check(weekendImage.querySelector('.day.sat') && weekendImage.querySelector('.day.sun') &&
+        !weekendImage.querySelector('.range-line,.outside,.endpoint'), '저장 이미지의 주말과 선택 표시 분리');
       check(pickRange('2027-01-01', '2026-12-31').join() === '2026-12-31,2027-01-01', '연도를 넘긴 역방향 드래그');
       check(pickRange('2026-12-31', '2026-12-31').length === 1, '하루만 선택');
       check(query('#image-export output small').textContent === '1일 · 일정 7개', '선택 범위의 일정 수');
