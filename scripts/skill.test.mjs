@@ -39,11 +39,11 @@ function repo(t, readme = table) {
   git('add', '.');
   git('commit', '-qm', 'initial');
   git('tag', 'notes/v1.0.0');
-  return { cwd, git, read, write, run, release: () => run('make', 'release', 'skill=notes') };
+  return { cwd, git, read, write, release: () => run('make', 'release', 'skill=notes') };
 }
 
 function todoRepo(t) {
-  const { cwd, git, write, run } = repo(t, table.replace(row, row.replaceAll('notes', 'todo-map')));
+  const { cwd, git, write } = repo(t, table.replace(row, row.replaceAll('notes', 'todo-map')));
   git('mv', 'skills/notes', 'skills/todo-map');
   write('skills/todo-map/SKILL.md', '---\nname: todo-map\ndescription: 테스트\n---\n');
   mkdirSync(join(cwd, 'skills/todo-map/scripts'));
@@ -52,8 +52,7 @@ function todoRepo(t) {
   git('add', 'skills');
   git('commit', '-qm', 'todo-map');
   return {
-    git, run, src: realpathSync(join(cwd, 'skills/todo-map')),
-    release: () => run('make', 'release', 'skill=todo-map')
+    git, src: realpathSync(join(cwd, 'skills/todo-map'))
   };
 }
 
@@ -117,12 +116,8 @@ function formaRepo(t) {
   return { fixture, git, run, read, cwd, src };
 }
 
-test('릴리스 태그와 워크스페이스에 같은 포르마 토큰, 글자 스타일, 아이콘을 반영한다', t => {
+test('릴리스 태그에 포르마 토큰, 글자 스타일, 아이콘을 반영한다', t => {
   const { fixture, git, run, read, cwd } = formaRepo(t);
-  const workspace = mkdtempSync(join(tmpdir(), 'release workspace '));
-  t.after(() => rmSync(workspace, { recursive: true, force: true }));
-  git('config', '--local', 'todo-map.workspace', workspace);
-  writeFileSync(join(workspace, 'Makefile'), 'build:\n\t@cp "$$TODO_SKILL/template.html" index.html\n');
   fixture.tokens.tokens['color-action-primary'].value = '#135790';
   fixture.tokens.tokens['color-action-primary'].dark = '#ABCDEF';
   fixture.tokens.tokens['color-calendar-edge'].value = '#EEEEEE';
@@ -134,7 +129,6 @@ test('릴리스 태그와 워크스페이스에 같은 포르마 토큰, 글자 
   run();
   const tag = 'todo-map/v1.1.0:skills/todo-map/';
   const html = git('show', tag + 'template.html');
-  assert.equal(readFileSync(join(workspace, 'index.html'), 'utf8').trim(), html);
   for (const value of ['#135790', '#ABCDEF', '--radius-task:19px', '--type-card-tracking:-0.68px', 'M1 5 H9 M5 1 V9']) {
     assert.ok(html.includes(value), value);
   }
@@ -175,47 +169,6 @@ test('포르마 값이 같으면 디자인 커밋을 생략하고 수동 동기�
   writeFileSync(join(src, 'template.html'), edited);
   assert.throws(() => run('sync-forma'), /커밋하지 않은 변경/);
   assert.equal(read('template.html'), edited);
-});
-
-test('Todo 맵 릴리스는 로컬에 연결된 워크스페이스에 배포할 스킬 경로를 전달한다', t => {
-  const { git, src, release, run } = todoRepo(t);
-  const workspace = mkdtempSync(join(tmpdir(), '내 일정표 '));
-  t.after(() => rmSync(workspace, { recursive: true, force: true }));
-  git('config', '--local', 'todo-map.workspace', workspace);
-  writeFileSync(join(workspace, 'Makefile'), 'build:\n\t@printf "%s" "$$TODO_SKILL" > index.html\n');
-  const output = join(workspace, 'index.html');
-  release();
-  assert.equal(readFileSync(output, 'utf8'), src);
-  assert.equal(git('status', '--porcelain'), '');
-  assert.equal(git('tag', '--list', 'todo-map/v*'), 'todo-map/v1.1.0');
-  writeFileSync(output, '기존 페이지');
-  assert.throws(release, /높은 버전/);
-  assert.equal(readFileSync(output, 'utf8'), '기존 페이지');
-  run('make', 'refresh-workspace');
-  assert.equal(readFileSync(output, 'utf8'), src);
-});
-
-test('연결한 워크스페이스 빌드가 실패하면 태그를 만들지 않고 재시도할 수 있다', t => {
-  const { git, release } = todoRepo(t);
-  const workspace = mkdtempSync(join(tmpdir(), 'workspace-'));
-  t.after(() => rmSync(workspace, { recursive: true, force: true }));
-  git('config', '--local', 'todo-map.workspace', workspace);
-  writeFileSync(join(workspace, 'Makefile'), 'build:\n\t@false\n');
-  assert.throws(release, /워크스페이스 갱신 실패/);
-  assert.equal(git('tag', '--list', 'todo-map/v*'), '');
-  writeFileSync(join(workspace, 'Makefile'), 'build:\n\t@true\n');
-  release();
-  assert.equal(git('tag', '--list', 'todo-map/v*'), 'todo-map/v1.1.0');
-});
-
-test('워크스페이스가 미설정이거나 다른 스킬이면 기존 릴리스를 유지한다', t => {
-  const todo = todoRepo(t);
-  assert.throws(() => todo.run('make', 'refresh-workspace'), /todo-map.workspace/);
-  todo.release();
-  assert.equal(todo.git('tag', '--list', 'todo-map/v*'), 'todo-map/v1.1.0');
-  const notes = repo(t);
-  notes.git('config', '--local', 'todo-map.workspace', join(notes.cwd, 'missing'));
-  notes.release();
 });
 
 test('선택한 스킬의 버전만 커밋하고 새 태그에 반영한다', t => {

@@ -52,24 +52,11 @@ git config --local todo-map.formaProject "프로젝트ID"
 
 1. 등록한 문서에서 디자인 토큰과 글자 스타일, 아이콘 원본을 읽습니다. 글꼴과 자간, 행간은 디자인 시스템의 글자 견본에서 읽습니다.
 2. 동기화한 결과를 검증하고 바뀐 경우에만 `tokens.json`, `icons.json`, `template.html`을 별도로 커밋합니다.
-3. README 버전을 갱신하고 연결된 워크스페이스를 같은 소스로 빌드한 뒤 태그를 만듭니다.
+3. README 버전을 갱신하고 로컬 태그를 만듭니다.
 
 포르마의 AI 도구 연결에서 문서 조회를 허용해야 합니다. 조회 실패, 조회 도중 문서 변경, 필수 토큰이나 아이콘 누락 시 태그를 만들지 않습니다. 연결하지 않은 저장소에서는 기존 파일로 배포합니다. 연결을 해제하려면 `git config --local --unset todo-map.formaProject`를 실행합니다.
 
 배포 전에 변경 내용을 살펴보려면 `make sync-forma`를 실행합니다. 이 명령은 파일만 갱신합니다. 변경이 있으면 검토 후 커밋하고 배포하세요. `make validate`는 포르마에 연결하지 않고 저장소의 파일을 검사합니다.
-
-## Todo 맵 배포 시 워크스페이스 갱신
-
-이 저장소에서 한 번만 워크스페이스 경로를 설정합니다. 경로는 로컬 Git 설정에만 저장됩니다.
-
-```sh
-git config --local todo-map.workspace "/워크스페이스/절대경로"
-make refresh-workspace
-```
-
-이후 `make release skill=todo-map`은 태그 생성 직전에 연결한 폴더에서 `make build`를 실행합니다. `TODO_SKILL`로 이번 릴리스의 스킬 디렉터리를 전달하므로 전역 설치본을 먼저 갱신할 필요가 없습니다. 별도의 `git push`나 다른 기기의 배포는 이 작업을 실행하지 않습니다.
-
-빌드가 실패하면 태그를 만들지 않습니다. 원인을 해결하고 같은 릴리스 명령을 다시 실행합니다. 페이지 갱신만 필요하면 `make refresh-workspace`를 사용합니다. 연결을 해제하려면 `git config --local --unset todo-map.workspace`를 실행합니다.
 
 ## 이전 버전 복구
 

@@ -45,20 +45,6 @@ sync_forma() {
   forma_synced=true
 }
 
-# 설치된 사본은 릴리스 시점에 이전 버전일 수 있다.
-refresh_workspace() {
-  local workspace
-  if workspace=$(git config --local --get todo-map.workspace); then
-    [[ "$workspace" == /* && -f "$workspace/Makefile" ]] ||
-      fail "todo-map.workspace에 워크스페이스 루트의 절대 경로를 지정하세요."
-  else
-    [[ $? == 1 && "$command" == release ]] && return 0
-    fail "이 저장소의 todo-map.workspace 설정을 확인하세요."
-  fi
-  make -C "$workspace" build TODO_SKILL="$src" || fail "워크스페이스 갱신 실패"
-  echo "Todo 맵 워크스페이스 갱신 완료"
-}
-
 # 태그가 가리키는 커밋에도 새 버전이 보이도록 목록을 먼저 갱신한다.
 update_readme_version() (
   local version=$1 tmp
@@ -119,10 +105,6 @@ case "$command" in
     ;;
   validate) validate ;;
   sync-forma) sync_forma ;;
-  refresh-workspace)
-    [[ "$name" == todo-map ]] || fail "todo-map에서만 사용할 수 있습니다."
-    refresh_workspace
-    ;;
   versions)
     git tag --list "$name/v*" --sort=-version:refname --format='%(refname:short)  %(subject)'
     ;;
@@ -150,7 +132,6 @@ case "$command" in
       git commit --only -m "chore(todo-map): v${version} 포르마 토큰과 아이콘 동기화" -- "${design_files[@]}"
     fi
     update_readme_version "$version"
-    if [[ "$name" == todo-map ]]; then refresh_workspace; fi
     git tag -a "$tag" -m "$notes" HEAD
     echo "$tag 기록 완료"
     ;;
